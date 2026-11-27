@@ -240,3 +240,6 @@ artifacts/*
 # OS / editor
 .DS_Store
 .claude/
+
+# Cloned upstream repos (commit SHAs in third_party.csv)
+third_party/

@@ -1,0 +1,13 @@
+repo,commit,size,role,installed
+showlab/ForceHarness,733407c1ea90d8b474dff7809d9349d0f5f0b1d5,41M,execution base (Tracks A/B),"yes: .venv py3.11, [dev,sim]; 505 tests pass"
+robot-agent-exploration/rax,db744f5950582c7c301f249192c0ed3c76517dd8,4.1M,design reference (skill schema on branch real/rainbow),no
+robot-agent-exploration/skills-lib,39dfd7695feb46c3def466638a554db076a46012,15M,design reference (agent-written skills),no
+NVlabs/ASPIRE,fa00f0ef2bc1d91d594b9aa502c22133c9f538f7,57M,design reference (skill verification),no
+NVlabs/ENPIRE,99ee90acf65b5b18957c8382ad580db999528be3,213M,design reference (@skill registry),no
+NTUMARS/Contact-Harness,5827438a166667f5eb24761e2d37827b59cc64f7,47M,reference for Track B (contact reporting ablations),no
+pairlab/TAPESTRY,d47f95f2bb024825d2f979449510a37102c52824,2.4M,reference for Track D (vision-only),no
+hustvl/FasterWAM,83667817df0d4f823f39d90700e61ea2f432ac45,6.6M,reference for Track D (vision-only),no
+yuantianyuan01/FastWAM,7faa71108368fbb3b6885649f112af607427a2d4,11M,reference for Track D (vision-only),no
+dextacwam/DexTacWAM,4f7c5a80dda2ca06667a9a583075d8c92108eb56,7.6M,tactile candidate: blocked (only stage-1 encoder released),no
+LogosIntelligenceLab/TacPAC,14741620c9efbbe0f177a0069d8fd291de928912,99M,tactile candidate: blocked (no weights or data released),no
+PLAN-Lab/VTAM,10f673199d14107b5a37b55f722a038fa1a8fc52,1.1M,tactile model for Tracks C/D (frozen checkpoints on HF),no
