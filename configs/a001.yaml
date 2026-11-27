@@ -1,0 +1,21 @@
+# A-001: routines (A1) vs notes memory (A0) on ForceHarness peg_in_hole_hard.
+task: peg_in_hole_hard
+model: {name: glm-5.3, provider: openai, max_tokens: 8192}        # RunPod public endpoint b1dd8hy2hqo1nb; endpoint-default reasoning
+price: {in: 0.77, cached_in: 0.143, out: 2.42}                    # USD per 1M tokens (RunPod listing, 2026-11-27)
+budget_usd_per_session: 8.0
+notes_max_chars: 3000
+review_turns: 4
+# ForceHarness HiddenPhys paper protocol (scripts/run_episode.py PAPER_DEFAULTS)
+episode: {fmt: phys2, vision: false, max_turns: 40, max_tool_calls: 80, max_sim_time: 300.0, max_wall_time: 1200.0,
+          scene_noise_pos: 0.004, scene_noise_yaw_deg: 2.0, f_contact: 3.0, f_cap: 25.0, force_noise_std: 0.5,
+          force_bias_std: 0.3, proprio: minimal}
+# calib: independent single practice attempts on development seeds (first-attempt success and cost; exploratory).
+calib:
+  - {practice: [9000], heldout: []}
+  - {practice: [9001], heldout: []}
+  - {practice: [9002], heldout: []}
+# sessions: the pilot, on seeds 9100+ (ForceHarness test block), never used for development.
+sessions:
+  - {practice: [9100, 9101, 9102, 9103, 9104], heldout: [9105, 9106, 9107, 9108, 9109]}
+  - {practice: [9110, 9111, 9112, 9113, 9114], heldout: [9115, 9116, 9117, 9118, 9119]}
+  - {practice: [9120, 9121, 9122, 9123, 9124], heldout: [9125, 9126, 9127, 9128, 9129]}

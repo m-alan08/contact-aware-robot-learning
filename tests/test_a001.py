@@ -1,0 +1,106 @@
+"""Offline tests of the Track A session code (FakeSim weight_sort, scripted model; no MuJoCo, no API)."""
+import copy
+
+from forceharness.agent.llm import LLMResponse, ToolCall
+from forceharness.agent.loop import EpisodeConfig
+from forceharness.backends.fake import FakeSim
+from forceharness.hiddenphys.tasks import get_task
+
+import routines as rt
+from session import Session, SessionEpisode, review
+
+DOWN = {"tool": "move_until_contact", "args": {"direction": [0, 0, -1], "max_dist": "$d", "f_threshold": 1.0}}   # FakeSim table reaction stays below the 2 N default
+UP = {"tool": "move_by", "args": {"dx": 0, "dy": 0, "dz": 0.05}}
+SPEC = dict(name="touch_and_back", purpose="touch the table, come back", params={"d": 0.3}, steps=[DOWN, UP],
+            fail_if=[{"event": "force_cap"}], timeout_s=60)
+
+
+class Scripted:
+    """Returns the given responses in order (each a list of (tool, args))."""
+
+    def __init__(self, turns):
+        self.turns = list(turns)
+
+    def decide(self, ctx):
+        calls = [ToolCall(f"c{i}", n, a) for i, (n, a) in enumerate(self.turns.pop(0))]
+        return LLMResponse(text="", tool_calls=calls, usage_in=100, usage_out=10, latency_s=0.0, cache_read=40)
+
+
+def episode(tmp_path, cond="A1", phase="practice", turns=(), lib=None, max_tool_calls=80, seed=1):
+    sim = FakeSim(get_task("weight_sort"), seed=seed, scene_noise_pos=0.002)
+    cfg = EpisodeConfig(task="weight_sort", model="fake", fmt="phys2", vision=False, interface="force", seed=seed,
+                        run_name="t", out_dir=str(tmp_path), max_turns=10, max_tool_calls=max_tool_calls)
+    sess = Session(cond=cond, notes="", lib={} if lib is None else lib, phase=phase, k=0, n=5, seed=seed)
+    return SessionEpisode(sim, Scripted(turns), cfg, sess, notes_max=50)
+
+
+def test_validate_rejects_bad_specs():
+    tools = ["move_by", "move_until_contact"]
+    assert rt.validate(SPEC, tools) == []
+    bad = [dict(SPEC, steps=[{"tool": "teleport"}]), dict(SPEC, timeout_s=500), dict(SPEC, params={}),
+           dict(SPEC, fail_if=[{"event": "explode"}]), dict(SPEC, success_if=[{"gripper": "open"}]),
+           dict(SPEC, steps=[UP] * (rt.MAX_STEPS + 1)), dict(SPEC, name="not a name")]
+    for b in bad:
+        assert rt.validate(b, tools), b
+
+
+def test_tools_per_condition_and_phase(tmp_path):
+    names = lambda ep: [t["name"] for t in ep.tools]
+    assert {"define_routine", "run_routine"} & set(names(episode(tmp_path, cond="A0"))) == set()
+    assert {"define_routine", "run_routine"} <= set(names(episode(tmp_path, cond="A1")))
+    held = names(episode(tmp_path, cond="A1", phase="heldout"))
+    assert "run_routine" in held and "define_routine" not in held and held[-1] == "done"
+
+
+def test_routine_runs_steps_and_renders_like_direct_calls(tmp_path):
+    ep = episode(tmp_path, turns=[[("define_routine", SPEC)], [("run_routine", {"name": "touch_and_back", "params": {"d": 0.4}})],
+                                  [("done", {"success": False})]])
+    rec = ep.run()
+    assert rec["stop_reason"] == "done"
+    assert [r.primitive for r in ep.reports] == ["move_until_contact", "move_by"]
+    assert ep.reports[0].termination == "contact" and ep.reports[0].params["max_dist"] == 0.4
+    assert ep.n_tool_calls == 3                      # define (1) + two executed steps; the run_routine call itself is free
+    run = ep.sess.lib["touch_and_back"].runs[0]
+    assert run["status"] == "completed" and run["steps"] == 2
+    # the same two calls made directly on an identical sim render identically (no extra information in A1)
+    direct = episode(tmp_path, cond="A0", seed=1)
+    a = [p["text"] for p in direct.run_tool(ToolCall("x", "move_until_contact", {"direction": [0, 0, -1], "max_dist": 0.4, "f_threshold": 1.0}))]
+    tool_msg = [m for m in ep.messages if m["role"] == "tool" and m["name"] == "run_routine"][0]
+    b = [p["text"] for p in tool_msg["parts"]]
+    assert b[1:1 + len(a)] == a
+    assert all("truth" not in t for t in b)
+
+
+def test_applies_if_false_moves_nothing(tmp_path):
+    lib = {"r": rt.make(dict(SPEC, applies_if=[{"gripper": "closed"}]), {})}
+    ep = episode(tmp_path, lib=lib)
+    p0 = ep.sim.eef_pos.copy()
+    out = ep.run_routine({"name": "r"})
+    assert "not_applicable" in out[0]["text"] and ep.reports == [] and (ep.sim.eef_pos == p0).all()
+
+
+def test_success_and_fail_conditions_stop_early(tmp_path):
+    lib = {"s": rt.make(dict(SPEC, success_if=[{"termination": ["contact"]}]), {}),
+           "f": rt.make(dict(SPEC, name="f", fail_if=[{"progress": [0, 0, -1], "min": 0.01}]), {})}
+    ep = episode(tmp_path, lib=lib)
+    assert ep.run_routine({"name": "s"})[-1]["text"].startswith("routine s -> success after 1 of 2")
+    ep = episode(tmp_path, lib=copy.deepcopy(lib))
+    assert "failed (fail_if 0 held at step 0)" in ep.run_routine({"name": "f"})[-1]["text"]
+
+
+def test_action_budget_counts_routine_steps(tmp_path):
+    ep = episode(tmp_path, lib={"r": rt.make(SPEC, {})}, max_tool_calls=1)
+    out = ep.run_routine({"name": "r"})
+    assert "action_budget after 1 of 2" in out[-1]["text"] and len(ep.reports) == 1
+
+
+def test_review_updates_notes_and_routines(tmp_path):
+    ep = episode(tmp_path, turns=[[("write_notes", {"text": "x" * 80}), ("define_routine", SPEC)], [("end_review", {})]])
+    ep.messages = [{"role": "system", "text": "s"}]
+    u = review(ep, {"stop_reason": "done", "success": False}, turns=3)
+    assert ep.sess.notes == "x" * 50 and "touch_and_back" in ep.sess.lib and u["calls"] == 2 and u["tcache"] == 80
+    ep0 = episode(tmp_path, cond="A0", turns=[[("define_routine", SPEC)], [("end_review", {})]])
+    ep0.messages = [{"role": "system", "text": "s"}]
+    review(ep0, {"stop_reason": "done", "success": True}, turns=3)
+    assert ep0.sess.lib == {}
+    assert "not available" in [m for m in ep0.messages if m["role"] == "tool"][0]["parts"][0]["text"]
