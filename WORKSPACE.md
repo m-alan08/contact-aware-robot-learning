@@ -8,7 +8,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | designing | 2026-11-27 | session runner + routine tool on ForceHarness, then one GLM-5.3 smoke episode | - |
+| A routines vs memory | calibrating | 2026-11-27 | 3 independent A0 attempts on dev seeds 9000-9002 (first-attempt success, cost); then pre-register A-001 | - |
 | B contact evidence | waiting | 2026-11-27 | pick one gap from A0 failure traces | A0 traces |
 | C VTAM interpretability | designing | 2026-11-27 | read VTAM inference path; write cache/intervention script; GPU smoke | - |
 | D VTAM efficiency | designing | 2026-11-27 | profiling script, same GPU session as C | C setup |
@@ -32,7 +32,7 @@ Setup to reproduce the clones: `GIT_LFS_SKIP_SMUDGE=1 git clone <repo> third_par
 | Resource | Source | Cap | Used |
 |---|---|---|---|
 | GPU | RunPod pods, 1 GPU, 16-24 GB preferred | 2 GPU-h (brief) | 0 |
-| CPU (sim, agent sessions) | RunPod CPU pod | - | 0 |
+| CPU (sim, agent sessions) | RunPod CPU pod `k0h7ls24iwzm8f` (cpu3c, 8 vCPU, $0.24/h), created 2026-11-27 22:24 UTC | stop when idle | running |
 | Agent LLM | RunPod public endpoint GLM-5.3 (`b1dd8hy2hqo1nb`), $0.77/M in, $2.42/M out, $0.143/M cached in | set per experiment | $0 |
 | RunPod balance | prepaid | - | $140.39 at start (2026-11-27) |
 
@@ -61,6 +61,15 @@ laptop beyond seconds-long checks.
 - ASPIRE: markdown skill library; independent verifier re-solves on 5 seeds.
 - Not covered anywhere: routines whose applicability, success, failure and timeout are typed conditions over contact
   events that the harness checks while running them, and an A/B of retention vs plain memory on acquisition cost.
+
+## How to run Track A
+
+Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py`), tests in [tests/](tests/), config
+[configs/a001.yaml](configs/a001.yaml). Locally: install ForceHarness `[dev,sim]` in `third_party/ForceHarness/.venv`, then
+`third_party/ForceHarness/.venv/bin/python -m pytest -q tests`. On a CPU pod: `scripts/forceharness/setup_pod.sh`, then put
+`FH_API_KEY` (RunPod key) and `FH_API_BASE=https://api.runpod.ai/v2/b1dd8hy2hqo1nb/openai/v1` in
+`/workspace/ForceHarness/.env` (never commit it; the pod's own `RUNPOD_API_KEY` gets 403 on public endpoints), and run
+`cd /workspace/car/scripts/forceharness && MUJOCO_GL=osmesa /workspace/venv/bin/python session.py --config ../../configs/a001.yaml --cond A0 --block calib --session 0 --out /workspace/runs/a001`.
 
 ## Open decisions for the team
 
