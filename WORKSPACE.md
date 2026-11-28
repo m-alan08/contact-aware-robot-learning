@@ -149,6 +149,16 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## C-005 (data check, 2026-11-28, before the run): does the released peel data match the peel checkpoint?
+
+Every checkpoint was trained on `*_force_in_action_lerobot` data; only `*_tcp_in_state_lerobot` is released. Peel's
+open-loop joint error was 26x chip's and wipe's (C-001). [provenance.py](scripts/vtam/provenance.py) measures, per task
+and dim, the fraction of recorded state and action values outside the checkpoint's [q01, q99] (about 0.02 on
+training-distribution data), over the 8 downloaded episodes per task. Chip and wipe are the controls (small open-loop
+error). **Rule:** peel mismatches its checkpoint's stats if its mean outside fraction (state or action) is at least 3x
+the larger of chip's and wipe's and at least 0.1; otherwise the stats do not explain the peel error. CPU pod, about
+$0.01.
+
 ## A-006 pre-registration (2026-11-28, before any run): confirmatory test of the A-005 lead
 
 **Claim at stake:** with Kimi K3.1 Pro, letting the agent build routines (A1s) raises held-out success on
