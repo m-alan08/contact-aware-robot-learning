@@ -220,3 +220,12 @@ def test_depth_before_release_reads_session_layout(tmp_path):
     (d / "record.json").write_text(js.dumps({"seed": 9123}))
     df = depth_before_release(tmp_path)
     assert df.to_dict("records") == [dict(cond="B1", session=2, seed=9123, depth_mm=9.5)]
+
+
+def test_review_answers_malformed_write_notes(tmp_path):
+    """door_latch B1 session 0 crashed with KeyError: 'text' when the model called write_notes without text."""
+    ep = episode(tmp_path, cond="B1", turns=[[("write_notes", {"note": "x"})], [("write_notes", {"text": "ok"}), ("end_review", {})]])
+    ep.messages = [{"role": "system", "text": "s"}]
+    review(ep, {"stop_reason": "done", "success": False}, turns=3)
+    tool = [m["parts"][0]["text"] for m in ep.messages if m["role"] == "tool"]
+    assert tool[0].startswith("tool error: write_notes needs a text argument") and ep.sess.notes == "ok"

@@ -185,7 +185,9 @@ def review(ep: SessionEpisode, rec: Dict[str, Any], turns: int) -> Dict[str, Any
             continue
         end = False
         for tc in resp.tool_calls:
-            if tc.name == "write_notes":
+            if tc.name == "write_notes" and "text" not in tc.args:      # malformed model call: answer it, as ForceHarness does
+                out = f"tool error: write_notes needs a text argument (got {sorted(tc.args)})"
+            elif tc.name == "write_notes":
                 s.notes = str(tc.args["text"])[:ep.notes_max]
                 out = f"notes saved ({len(s.notes)} characters)."
             elif tc.name == "define_routine" and s.cond == "A1":
