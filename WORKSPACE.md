@@ -10,8 +10,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 |---|---|---|---|---|
 | A routines vs memory | A-001 done; A-002 4 of 5 buckets | 2026-11-28 | rarely adopted; peg-25mm 'supports' is likely A0 variance (see red-team); door latch running | door latch |
 | B contact evidence | B-001 done; B-002 4 of 5 buckets | 2026-11-28 | B-001 contradicts; buckets inconclusive or ceiling; peg-25mm 'supports' likely A0 variance | door latch |
-| C VTAM interpretability | chip done; peel, wipe running (G2) | 2026-11-28 | chip: future-touch rows at noise level (joints 0.97x, gripper 0.58x); current touch 2.5x | G2 |
-| D VTAM efficiency | chip done; peel, wipe running (G2) | 2026-11-28 | chip: 'small' (latefuse 2.3% slower); action expert 78% of a call | G2 |
+| C VTAM interpretability | done | 2026-11-28 | future-touch rows never beat a same-size camera swap; gripper never responds; current touch matters (chip, wipe) | - |
+| D VTAM efficiency | done | 2026-11-28 | small on all 3 tasks; action expert is ~78% of a call; 5 steps ~39% faster | - |
 
 ## Where things are
 
@@ -203,6 +203,11 @@ None yet.
 
 ## Log
 
+- 2026-11-28 04:25 UTC: **G2 done; GPU pod terminated itself** (podTerminate with the pod key, verified). About 1.2 GPU-h
+  used of 2. C/D results for chip, peel and wipe in [results/cd/](results/cd/). Added a pod-side guard
+  ([scripts/runpod_guard.sh](scripts/runpod_guard.sh)) and archive step ([scripts/archive_runs.sh](scripts/archive_runs.sh)):
+  the bucket pod archives door_latch runs to the volume and terminates itself (8 h cap); the prep pod has a 10 h cap.
+  Vault: `infra/runpod/README.md` documents the rules for every project.
 - 2026-11-28 03:45 UTC: **C/D chip done (G1)** ([results/cd/](results/cd/)): future-touch donor swap 0.97x the sampler
   noise floor for joints [0.66, 1.63] (inconclusive) and 0.58x for the gripper (absent); size-matched future-camera swap
   1.98x; current touch 2.5x. Latefuse arm ignores touch (0.10x) and is 2.3% slower (D: small). **A/B-002**: 4 of 5
