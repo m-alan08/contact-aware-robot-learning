@@ -81,7 +81,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | Claim | Status |
 |---|---|
-| VTAM's actions depend on its predicted future-touch rows more than on a same-size future-camera swap | Not supported on any task |
+| VTAM's actions depend on its predicted future-touch rows more than on a same-size future-camera swap | Not supported on any task. The rows do hold information about upcoming contact (C-003, chip), but no more than the current-touch rows |
 | VTAM uses touch through its current-touch rows, mainly as read from the late world-model layers | Supported on chip and wipe (open loop; C-002 replicates on held-back episodes) |
 | Removing future-touch computation is a meaningful VTAM speed-up | Not supported: small on all three tasks |
 | Fewer action-denoising steps keep actions within noise | Suggestive only (diagnostic; no closed loop) |
@@ -98,7 +98,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | C interpretability | Revise | Future-touch rows are not used beyond camera rows. The live pathway is current touch, read mainly from late world-model layers (C-002); next is what those rows encode, or a closed-loop test |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2 and 3 (after the report above, same rules)
+## Rounds 2 and 3 (after the report above, same rules; C-003 exploratory)
 
 | ID | Question | Result |
 |---|---|---|
@@ -107,13 +107,15 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | C-002 | Which layers carry the current-touch effect? (chip, wipe; held-back episodes) | Late layers 19-27: share of the all-layers effect 0.78 [0.65, 0.83] and 0.80 [0.72, 0.88], above every random 9-layer group. Cross-view blocks: chip only. Early layers: 0.04, 0.29. The effect itself replicates (2.98x, 2.51x the floor). [results/cd/c2_localize.json](results/cd/c2_localize.json) |
 
+| C-003 (exploratory) | Do cached rows predict quantities 0.9 s ahead beyond the current state? (linear probes, CPU) | Chip: late touch rows predict GelSight change far better than state (R2 gain +0.99 future-touch, +1.14 current-touch, +0.60 camera); future-touch adds nothing over current-touch. Wipe: all groups similar. Peel not interpretable. [results/cd/c3_probes.json](results/cd/c3_probes.json) |
+
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
 ## 6. Cheapest next experiments
 
-1. C, CPU only: linear probes from the cached late-layer current-touch features (`feats.npz`, already on the volume) to
-   the contact proxy and gripper state, against current-observation baselines: what do those rows encode?
+1. C, about 0.2 GPU-h: ablate late-layer current-touch rows during the whole chunk vs a size-matched camera control
+   on more episodes, to size the effect per action dimension and phase (contact onset vs steady contact).
 2. D and C in closed loop: test 3 action steps, and late-layer current-touch ablation, in a simulator VTAM runs in
    (UniVTAC configs are unreleased; this needs the authors' release or a port).
 3. A or B with a stronger agent model (needs an Anthropic or OpenAI key), with at least 2 replicate arms per
