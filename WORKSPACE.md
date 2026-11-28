@@ -10,7 +10,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 |---|---|---|---|---|
 | A routines vs memory | done; stop with this model | 2026-11-28 | A-003 contradicts: routines cost more; no-treatment arm spread up to 90% | - |
 | B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
-| C VTAM interpretability | done | 2026-11-28 | future-touch rows unused beyond camera rows; current touch read mainly from late layers 19-27 (C-002) | - |
+| C VTAM interpretability | running C-004 | 2026-11-28 | future-touch rows unused beyond camera rows; current touch read mainly from late layers 19-27 (C-002); C-004 tests whether that is touch-specific | - |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
 ## Where things are
@@ -148,6 +148,25 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 - **Budget:** $8 cap per session; expected about $0.4 per arm-session (about $12 in total) and about 3 h on a 32 vCPU
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
+
+## Round 4 pre-registration (2026-11-28, before any run): C-004
+
+**Is VTAM's current-touch effect specific to touch?** C-001 and C-002 had no size-matched control for the
+current-touch rows, so "current touch matters" could also mean "any 192 current-observation rows from another episode
+move the actions", and "late layers carry it" could be where the action expert reads any current view. C-004 swaps a
+donor's current rows of one view, in all 28 layers or in the late layers 19-27 only: GelSight (`cur_tac`), RGB view 0
+(`cur_vis0`) and RGB view 1 (`cur_vis1`), 192 tokens per layer each. Data: chip and wipe, full arm, all 8 downloaded
+episodes (5 analysis + 3 validation), 4 windows each (32 per task), 4 sampler seeds; donor = closest phase in another
+episode. Metric as C-001 (6 joints; gripper reported). Primary contrast per window: E(cur_tac, all layers) minus the
+larger of E(cur_vis0) and E(cur_vis1), episode-bootstrap 95% CI over the 8 episodes. Rule per task (joints):
+*touch-specific* if the E(cur_tac)/N CI is above 1, the contrast CI is above 0 and its median is at least half the
+noise floor; *specific but small* if the CI is above 0 with median under half the floor; *not specific* if touch is
+present but the contrast CI reaches 0. Absent and inconclusive as C-001. Taking the larger camera view biases the
+contrast against touch, so a camera-larger reading is not claimed from it (per-view contrasts are reported).
+Secondary, descriptive: late share E(late)/E(all) per view; late layers count as touch-specific only if touch's
+late-share CI lies above both camera views' CIs. Analysis: `analyze_cd.py` `specific_task`, sha256 `e759c2c3aec979cf...`.
+GPU: about 0.2 GPU-h expected (32 windows x 7 conditions x 4 seeds per task); boot cap 25 min and a job guard (exit,
+20 min, or 10 min GPU idle), so at most 0.42 GPU-h; about 1.6 of the 2 GPU-h cap used before this run.
 
 ## C-003 (exploratory, 2026-11-28, before the run): probes on cached features
 
