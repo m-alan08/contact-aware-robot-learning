@@ -323,3 +323,25 @@ def test_a007_screen_known_answers():
     assert screen(_ps7((4, 4), a0=(4, 0), a0r=(2, 2)))["verdict"] == "no large effect seen"   # d 1 and 3
     assert screen(_ps7((5, 5), a0=(5, 5), a0r=(5, 5)))["verdict"] == "uninformative (ceiling)"
     assert screen(_ps7((4, 4)))["d"] == [2.0, 2.0]
+
+
+def _ps8(a1s_tok, a1s_ho=5):
+    rows = [(s, c, 0, a1s_ho if c == "A1s" else 5, 1000, 40, 1, 1) for s in (0, 1, 2) for c in ("A0", "A0r", "A1s")]
+    out = []
+    for t in ("stack_gentle", "wipe_hard"):
+        p = _ps(rows)
+        p["task"] = t
+        p["heldout_tokens_in"] = [a1s_tok[s] if c == "A1s" else 1000 for s, c in zip(p.session, p.cond)]
+        out.append(p)
+    import pandas as pd
+    return pd.concat(out)
+
+
+def test_a008_rule_known_answers():
+    from analyze_a008 import decide
+    assert decide(_ps8((600, 600, 600)))["verdict"] == "supports"               # 40% saving, below both in 6 of 6
+    assert decide(_ps8((900, 900, 900)))["verdict"] == "inconclusive"           # below both but only 10% saving
+    assert decide(_ps8((600, 600, 1100)))["verdict"] == "inconclusive"          # below both in 4 of 6
+    assert decide(_ps8((1100, 1100, 600)))["verdict"] == "contradicts"          # below both in 2 of 6
+    assert decide(_ps8((600, 600, 600), a1s_ho=3))["verdict"] == "inconclusive" # cheaper but 2 fewer successes
+    assert decide(_ps8((600, 600, 600)))["n_sessions"] == 6
