@@ -32,6 +32,10 @@ def boot(ep, vals, stat, n=2000, seed=0):
     return [float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))]
 
 
+def jsonable(o):  # numpy scalars (e.g. int64 step counts from pandas) -> Python numbers
+    return o.item()
+
+
 def verdict(ratio_ci, spec_ci):
     if ratio_ci[0] > 1:
         return "present, position-specific" if spec_ci[0] > 0 else "present, not specific to tactile rows"
@@ -132,8 +136,8 @@ def main():
         s = 1 - tot(late[t]) / tot(full[t])
         out.setdefault("d_rule", {})[t] = dict(latefuse_speedup=round(s, 3),
                                               verdict="meaningful" if s >= 0.2 else ("small" if s < 0.1 else "between"))
-    json.dump(out, open(os.path.join(a.dest, "cd_summary.json"), "w"), indent=1)
-    print(json.dumps(out, indent=1)[:6000])
+    json.dump(out, open(os.path.join(a.dest, "cd_summary.json"), "w"), indent=1, default=jsonable)
+    print(json.dumps(out, indent=1, default=jsonable)[:6000])
 
 
 if __name__ == "__main__":

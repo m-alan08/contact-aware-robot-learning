@@ -4,7 +4,7 @@ import os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from analyze_cd import G, J, boot, effects, verdict  # noqa: E402
+from analyze_cd import G, J, boot, effects, jsonable, verdict  # noqa: E402
 
 CONDS = ["native", "native_rep", "fut_tac_donor", "fut_vis0_donor"]
 
@@ -43,3 +43,8 @@ def test_effect_below_floor_is_not_present():
 
 def test_gripper_slice_is_one_dim():
     assert G.stop - G.start == 1 and J.stop - J.start == 6
+
+
+def test_summary_serializes_numpy_scalars():
+    import json
+    assert json.loads(json.dumps({"steps": [np.int64(10), np.int64(5)], "ms": np.float32(1.5)}, default=jsonable)) == {"steps": [10, 5], "ms": 1.5}
