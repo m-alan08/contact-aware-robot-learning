@@ -104,3 +104,27 @@ def test_review_updates_notes_and_routines(tmp_path):
     review(ep0, {"stop_reason": "done", "success": True}, turns=3)
     assert ep0.sess.lib == {}
     assert "not available" in [m for m in ep0.messages if m["role"] == "tool"][0]["parts"][0]["text"]
+
+
+def _fake_sessions(tok_a1, ho_a1, runs_a1=2):
+    import pandas as pd
+    rows = []
+    for s in range(3):
+        for c, tok, ho in (("A0", 1000, 4), ("A1", tok_a1, ho_a1[s])):
+            for k in range(5):
+                rows.append(dict(session=s, cond=c, phase="practice", k=k, tokens_in=tok / 5, tokens_out=10, tokens_cached=0,
+                                 model_calls=3, prims=8, wall_s=60, sim_s=30, reset_s=2, cost_usd=0.01, success=k > 2,
+                                 claimed=True, routine_defs=0, routine_def_errors=0, routine_runs=0, stop_reason="done", error=None))
+            for k in range(5):
+                rows.append(dict(rows[-1], phase="heldout", k=k, success=k < ho, routine_runs=runs_a1 if c == "A1" else 0))
+    return pd.DataFrame(rows)
+
+
+def test_decision_rule_known_answers():
+    from analyze_a001 import decide, per_session
+    d = decide(per_session(_fake_sessions(700, [4, 4, 3])))
+    assert d["verdict"] == "supports" and d["token_reduction"] == [0.3, 0.3, 0.3] and d["a1_used_routines_heldout"]
+    assert decide(per_session(_fake_sessions(700, [2, 2, 4])))["verdict"] == "contradicts"
+    assert decide(per_session(_fake_sessions(1100, [4, 4, 4])))["verdict"] == "contradicts"   # never cheaper
+    assert decide(per_session(_fake_sessions(900, [4, 4, 4])))["verdict"] == "inconclusive"   # 10% < 25%
+    assert not decide(per_session(_fake_sessions(700, [4, 4, 4], runs_a1=0)))["a1_used_routines_heldout"]
