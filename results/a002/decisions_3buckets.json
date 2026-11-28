@@ -1,9 +1,0 @@
-{
- "note": "Pre-registered A/B-002 rules (analyze_ab.py a_rule_bucket / b_rule) on the 3 finished buckets; wipe_hard and door_latch pending. Red-team on peg_in_hole_hard_ood: B1 (no routines) was cheaper than A1 in both sessions and A1 ran no routine in session 1, so both 'supports' verdicts likely reflect an unlucky A0 arm.",
- "peg_in_hole_hard_ood": {"A": {"verdict": "supports", "token_reduction": [0.603, 0.488], "prim_reduction": [0.5, 0.471], "heldout_diff": [0, 1], "a1_routine_defs": 9, "a1_heldout_routine_runs": 10},
-                          "B": {"verdict": "supports", "false_claims_A0": [3, 2], "false_claims_B1": [2, 1], "fewer_total": 2, "heldout_diff": [0, 1]}},
- "stack_gentle": {"A": {"verdict": "inconclusive", "token_reduction": [0.054, -0.157], "prim_reduction": [0.0, 0.1], "heldout_diff": [-1, 0], "a1_routine_defs": 0, "a1_heldout_routine_runs": 0},
-                  "B": {"verdict": "inconclusive", "false_claims_A0": [1, 0], "false_claims_B1": [0, 0], "fewer_total": 1, "heldout_diff": [-1, 0]}},
- "weight_sort": {"A": {"verdict": "inconclusive", "token_reduction": [-0.169, 0.182], "prim_reduction": [-0.049, 0.222], "heldout_diff": [0, 0], "a1_routine_defs": 0, "a1_heldout_routine_runs": 0},
-                 "B": {"verdict": "contradicts", "false_claims_A0": [0, 0], "false_claims_B1": [0, 0], "fewer_total": 0, "heldout_diff": [0, 0], "comment": "no false claims in any arm: nothing to reduce"}}
-}
