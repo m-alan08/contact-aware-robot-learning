@@ -70,3 +70,19 @@ def test_localize_known_answer(tmp_path):
     res = localize_task(types.SimpleNamespace(out_root=str(tmp_path)), "chip")
     assert res["groups"]["cross_view"]["localized"] and abs(res["groups"]["cross_view"]["share_of_all"] - 1) < 0.05
     assert not res["groups"]["within_view"]["localized"] and res["groups"]["within_view"]["share_of_all"] < 0.05
+
+
+def test_probe_known_answers():
+    """At the real settings (n 40, 8 PCA components, alpha 1): a target carried by a dominant factor of the late
+    future-touch rows is predicted from them and not from the state; a pure-noise target is not predicted."""
+    from probe import feature_sets, loeo_r2
+    r = np.random.default_rng(0)
+    n = 40
+    z = r.normal(size=n)                                                       # one dominant factor in the late future-touch rows
+    buf, state, ep = r.normal(size=(n, 28, 3, 6, 16)), r.normal(size=(n, 16)), np.repeat(np.arange(5), 8)
+    buf[:, 19:28, 2, 4:6] += 5 * z[:, None, None, None] * r.normal(size=16)
+    sets = feature_sets(buf, state)
+    assert set(sets) == {"state"} | {f"state+{a}_{b}" for a in ("fut_tac", "cur_tac", "fut_vis") for b in ("early", "mid", "late")}
+    y = z + 0.1 * r.normal(size=n)
+    assert loeo_r2(sets["state+fut_tac_late"], y, ep, 8, 1.0) > 0.8 and loeo_r2(sets["state"], y, ep, 8, 1.0) < 0.2
+    assert loeo_r2(sets["state+fut_tac_late"], r.normal(size=n), ep, 8, 1.0) < 0.2
