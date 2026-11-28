@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | done; stop with this model | 2026-11-28 | A-003 contradicts: routines cost more; no-treatment arm spread up to 90% | - |
-| B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
+| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | user: OK A-005 (~$15-20)? |
+| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | user: OK A-005? |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
@@ -149,6 +149,14 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## Proposed A-005 (not run; needs the user's OK): A and B with Kimi K3.1 Pro, replicate arms
+
+`peg_in_hole_hard_ood`, 4 sessions (seeds 9180-9219), arms A0, A0r (exact A0 replicate), A1s and B1 sharing seeds,
+Kimi K3.1 Pro via `moonshot-kimi`. A rule: the A-003 rule unchanged (`analyze_a003.decide`). B rule: B1 has fewer
+false success claims than A0 by more than |A0r - A0| in 3 or more of 4 sessions, with held-out success never 2+ below
+A0. Cost: about $1 per session billed in A-004 (logged no-cache cost about $3), so about $15-20 for 16 sessions; $8
+cap per session; one CPU pod (about 16 vCPU, about $0.5/h) under `runpod_guard.sh`.
+
 ## A-004 (feasibility calibration, 2026-11-28, before the run): does a stronger agent model change Tracks A/B?
 
 A and B stopped with GLM-5.3: routines were rarely built or misused, the surface line was mostly ignored, and arms
@@ -282,6 +290,11 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 08:58 UTC: **A-004 done (feasibility)** ([results/a004/](results/a004/)): Kimi K3.1 Pro builds routines
+  (8) and runs them in every held-out attempt (10 runs), which GLM-5.3 rarely did; held-out success A0 1, A1s 0, B1 3
+  of 5; practice tokens A1s -51%, B1 -70% vs A0. One session per arm: no claim. The pre-registered guide is met, so
+  A-005 (replicate arms, about $15-20) is proposed and waits for the user's OK. Billed about $3.2 by balance (logged
+  $10 charges cached input at full price). Pods terminated; list-pods empty.
 - 2026-11-28 07:58 UTC: **C-004 done** ([results/cd/c4_specific.json](results/cd/c4_specific.json)): the current-touch
   effect is not touch-specific. Joints, x floor: chip touch 3.05 vs cameras 3.73 / 2.21; wipe touch 2.17 vs cameras
   8.08 / 5.54. Touch's own effect replicates C-001/C-002 (chip 2.5-3.0, wipe 2.1-2.5). Late layers carry most of every
