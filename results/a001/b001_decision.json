@@ -1,0 +1,14 @@
+{
+ "verdict": "contradicts",
+ "false_claims_A0": [1, 1, 1],
+ "false_claims_B1": [2, 2, 1],
+ "fewer_total": -2,
+ "heldout_diff": [-1, -1, -1],
+ "depth_before_release_median_mm": {"A0": 9.7, "A1": 10.3, "B1": 10.3},
+ "released_inserted_frac": {"A0": 0.72, "A1": 0.93, "B1": 0.71},
+ "n_released": {"A0": 29, "A1": 28, "B1": 24},
+ "practice_tokens_in": {"A0": [333211, 427434, 175984], "A1": [457165, 404836, 310887], "B1": [656566, 355354, 255338]},
+ "practice_success": {"A0": [5, 3, 5], "A1": [4, 4, 5], "B1": [3, 3, 3]},
+ "heldout_success": {"A0": [4, 5, 4], "A1": [4, 5, 4], "B1": [3, 4, 3]},
+ "practice_prims": {"A0": [46, 45, 30], "A1": [51, 47, 39], "B1": [49, 42, 27]}
+}
