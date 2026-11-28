@@ -22,7 +22,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 | Experiments (planned, running, done) | [experiment_registry.csv](experiment_registry.csv) |
 | Cloned repos and commit SHAs | [third_party.csv](third_party.csv) (clones live in `third_party/`, git-ignored) |
 | Earlier H1/H2 results | [prior_results/](prior_results/) |
-| Check-in page (private; ask Praneeth for access) | https://claude.ai/artifact/BsoRRYK8tFB6sC54tdQfJB |
+| Results page (anyone with the link) | https://claude.ai/artifact/BsoRRYK8tFB6sC54tdQfJB |
 | Findings summary (private; ask Praneeth for access) | https://claude.ai/artifact/6J62B3pSDrCRmLyp2Ztwyp |
 | Final write-up | [REPORT.md](REPORT.md) |
 
@@ -364,9 +364,14 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 - Delete RunPod network volume 59wzjepkqi (raw archives, VTAM outputs, checkpoints; about $0.19/day)? It needs Praneeth's OK.
 - Which track to continue: see [REPORT.md](REPORT.md) section 5.
+- Closed loop in UniVTAC needs VTAM trained on UniVTAC data (REPORT section 6, item 1). A full fine-tune runs past the
+  brief's 2 GPU-h cap and Futurama's 3 h no-OK limit, so it needs Praneeth's OK; the 3 h calibration jobs do not.
 
 ## Log
 
+- 2026-11-28 21:30 UTC: Goal cleared. REPORT sections 7 (the brief's four questions) and 8 (novelty of the speed
+  results: not new) added. Correction: the UniVTAC simulator and dataset are public; only VTAM's UniVTAC configs and
+  sim checkpoints are unreleased, so closed loop means retraining VTAM. No runs.
 - 2026-11-28 20:15 UTC: **A-009 done (screen)** ([results/a009/](results/a009/)): uninformative (ceiling), as predicted;
   every arm solved all 10 weight-sorting attempts in both sessions, no false claims. Round 5 billed about $2.20
   (balance $51.67; total $88.70). Every task bucket in the coverage table has now been run.
