@@ -37,8 +37,9 @@ proposed work is tracked as GitHub issues using the experiment template.
   paper) is the larger training-free lever, one the authors already use.
 - 2026-11-28, verified (arXiv API): two different 2026 papers are titled Faster-WAM. 2608.02365 ("Do World Action
   Models Need Deep Action Modules?", one-layer action expert) and 2608.04404 ("Efficient Inference-Time Future
-  Conditioning", the one in RESEARCH_BRIEF.md). Correction: the "3.7-3.8x faster than Fast-WAM" figure on the results
-  page came from a search summary; the 2608.02365 abstract says only "substantially lower inference latency".
+  Conditioning", the one in RESEARCH_BRIEF.md). 2608.02365's full text reports 3.7-3.8x lower latency than Fast-WAM
+  (196.0 vs 52.0 ms on LIBERO, 196.8 vs 53.2 ms on RoboTwin; checked in the arXiv HTML), though its abstract says only
+  "substantially lower". Correction: an earlier version of this entry said the figure came only from a search summary.
 - 2026-11-28, verified (abstract): SnapFlow (2604.05656) distills pi0.5 to one action step, about 3.3x lower batch-one
   latency. pi0.5's action expert is about 78% of its call, like VTAM's (the share is from a fetched summary).
 - 2026-11-28, verified (VTAM config): VTAM samples flow time uniformly in training (`flow_weighting_scheme: none`).
@@ -55,8 +56,9 @@ proposed work is tracked as GitHub issues using the experiment template.
   compilation and CUDA graphs (2611.06710, fetched summary). The world-model pass looks compute-bound: it scales with
   rows (35 ms at 864, 26 ms at 576). That is why token pruning, merging or resolution changes save at most about 9 ms
   (4-7%) before compiling. Unexplained: the paper's 588 ms eager on an L40S vs our 242-260 ms on a 4090.
-- 2026-11-28, partial (fetched full text): Faster-WAM 2608.02365 has the action expert read every 4th world-model layer,
-  339 to 252 ms, with success 73.57% vs 69.78% dense. For VTAM this needs retraining; late layers 19-27 carry about 80%
+- 2026-11-28, verified (arXiv HTML, Table A3): Faster-WAM 2608.04404 (not 2608.02365, as first written here) has the
+  action expert interact with the world model only every few layers: 339.00 ms dense vs 252.95 ms sparse, average success
+  69.78% vs 73.57%. For VTAM this needs retraining; late layers 19-27 carry about 80%
   of each view's effect, but on wipe early layers carry 0.29. Efficient-WAM 2606.10040 distills a 0.8B, 12-layer video
   expert from Wan-2.2-5B with no success loss (98 ms per chunk on a 4090). No tactile WAM found varies layer skipping,
   memory-frame count, resolution, quantization or world-model distillation. DexTacWAM merges 5 fingertip latents into 1
@@ -69,7 +71,8 @@ proposed work is tracked as GitHub issues using the experiment template.
   episodes, number of practice attempts, verification tools, or exploratory routines; every episode is zero-shot. On
   peg, a one-shot program with force scored 0/5 vs 2/5 turn-by-turn.
 - 2026-11-28, verified (our numbers): identical arms at 15/30 vs 7/30 give Fisher p = 0.06. Open estimate: a 20-point
-  effect needs about 28-43 five-attempt sessions per arm, or about 57-77 paired sessions on shared seeds.
+  effect needs about 28-43 five-attempt sessions per arm unpaired, or about 60-80 seed-paired attempts (attempts, not
+  sessions; corrected). How many sessions that takes depends on within-session clustering, which is unmeasured.
 - 2026-11-28, abstract: an external verifier helps where self-critique does not (2402.08115; Code-as-Monitor, AHA).
   That fits B-001, where the agent claimed success while the depth line said the peg was not in. Haptic exploration
   that picks the next probe by expected information needs fewer movements (Fishel and Loeb: 95.4% with a median of 5
