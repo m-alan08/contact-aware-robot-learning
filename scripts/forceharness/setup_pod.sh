@@ -10,6 +10,6 @@ pip install -q uv
 git clone -q https://github.com/showlab/ForceHarness.git && git -C ForceHarness checkout -q $FH_SHA
 git clone -q -b $BRANCH https://github.com/m-alan08/contact-aware-robot-learning.git car
 uv venv -q -p 3.11 /workspace/venv
-uv pip install -q --python /workspace/venv/bin/python -e "ForceHarness[dev,sim]"
+uv pip install -q --python /workspace/venv/bin/python -e "ForceHarness[dev,sim]" pandas   # pandas: analysis tests
 cd /workspace/car && /workspace/venv/bin/python -m pytest -q tests
 cd /workspace/ForceHarness && MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa /workspace/venv/bin/python scripts/check_sim.py --no-render --tasks peg_in_hole_hard
