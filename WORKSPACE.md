@@ -149,6 +149,21 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## A-004 (feasibility calibration, 2026-11-28, before the run): does a stronger agent model change Tracks A/B?
+
+A and B stopped with GLM-5.3: routines were rarely built or misused, the surface line was mostly ignored, and arms
+varied by up to 90%. RunPod's public Kimi endpoint (`moonshot-kimi`) serves Kimi K3.1 Pro with working tool calls
+(checked 2026-11-28 with one request), so a stronger model needs no new API key. A-004 runs **one** session each of A0
+(notes), A1s (routines, success judged after the last step) and B1 (surface-reference line) on
+`peg_in_hole_hard_ood` (seeds 9170-9179, shared across arms) with [configs/a004.yaml](configs/a004.yaml). No claim:
+one session per arm cannot separate arms (GLM arm spread was up to 90%). Recorded per arm: session cost, held-out
+successes of 5, false success claims, routines defined and run in held-out attempts. GLM reference on this bucket:
+A0 held-out 0-3 of 5 per session, 1-7 false claims. **Guide for proposing a full replicate-arm round with Kimi**
+(about $40, needs the user's OK): A0 held-out success 1-4 of 5, A0 cost at most $6 per session, and either A1s runs a
+routine in held-out attempts or B1 has at least 2 fewer false claims than A0. Otherwise A and B stay stopped. Budget:
+$8 cap per session (about $8-10 expected in total); one CPU pod on the volume under `runpod_guard.sh` (boot cap 3 h,
+job guard 150 min). Analysis: `analyze_a001.per_session` on `analyze_ab.load` (unchanged).
+
 ## Round 4 pre-registration (2026-11-28, before any run): C-004
 
 **Is VTAM's current-touch effect specific to touch?** C-001 and C-002 had no size-matched control for the
