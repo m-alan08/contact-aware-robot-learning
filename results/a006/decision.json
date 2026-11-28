@@ -1,0 +1,48 @@
+{
+ "experiment": "A-006 (confirmatory)",
+ "source": "analyze_a006.py (sha256 7ceca358d1dc74f0..., matches the pre-registration) on /workspace/a003/runs/a006; CPU pod 657lqjrz483ssk (1 h 53 min, terminated itself); read-out pod 6l9fd8a3q8jzm4 (deleted; two earlier read-out pods landed on hosts that could not mount the volume and were deleted)",
+ "billed_usd": 19.08,
+ "verdict": "contradicts",
+ "d": [
+  0.5,
+  -2.0,
+  1.0,
+  1.0,
+  -1.0,
+  -0.5
+ ],
+ "d_mean": -0.1667,
+ "sessions_d_positive": 3,
+ "signed_rank_p": 0.640625,
+ "heldout_success": {
+  "A0": [
+   1,
+   4,
+   3,
+   4,
+   3,
+   0
+  ],
+  "A0r": [
+   0,
+   2,
+   1,
+   2,
+   1,
+   1
+  ],
+  "A1s": [
+   1,
+   1,
+   3,
+   4,
+   1,
+   0
+  ]
+ },
+ "heldout_tokens_below_both": 1,
+ "sessions_with_heldout_routine_runs": 6,
+ "sensitivity": "A1s session 1 hit the $8 logged session cap and skipped 2 held-out attempts. Counting both as successes gives d = [0.5, 0, 1, 1, -1, -0.5], mean 0.17: still below the +1 threshold, so the verdict does not depend on the cap.",
+ "arm_variance": "The two identical notes arms differed by 15/30 vs 7/30 held-out successes; A-005's lead (14/20 vs 7/20 and 9/20) is within that spread.",
+ "reading": "The A-005 lead does not replicate: with Kimi K3.1 Pro, routines are built and run (101 held-out runs) but do not raise held-out success (10/30 vs 15/30 and 7/30 for the notes arms)."
+}
