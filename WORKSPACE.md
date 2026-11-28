@@ -149,6 +149,20 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## Round 3 pre-registration (2026-11-28, before any run): C-002
+
+**Which layers carry VTAM's current-touch effect?** The one touch pathway that moved actions in C-001 is the
+current-touch rows (chip 2.5x, wipe 2.1x the noise floor). C-002 swaps a donor's current-touch rows into the buffer in
+one layer group at a time (the world-model pass is unchanged; only what the action expert reads from those layers
+changes): all 28 layers; cross-view blocks (0, 3, ..., 27); within-view blocks (the other 18); early, mid and late
+thirds; and 6 random same-size groups per size (9, 10, 18 layers; seed 0). Data: the 3 held-back validation episodes
+per task (chip 10, 50, 90; wipe 10, 52, 95), 8 windows each, full arm, 4 sampler seeds. Metric: per window, the
+group's joint-action change divided by the all-layers change (share), and by the noise floor (ratio). A group is
+*localized* if its median share is at least 0.5 and its median ratio exceeds every random group of its size;
+reported per task. Descriptive: 3 episodes give a weak bootstrap, so no significance claim. Analysis:
+`analyze_cd.py --prefix c2_` (`localize_task`; sha256 recorded in the commit). GPU: at most 0.3 GPU-h (about 0.7
+left); boot cap 45 min and a job guard (exit, or 10 min GPU idle).
+
 ## Round 2 pre-registration (2026-11-28, before any run): A-003 and D-002
 
 **A-003: routines vs notes, with arm variance measured.** On `peg_in_hole_hard_ood` (the only bucket where routines
