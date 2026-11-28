@@ -82,7 +82,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | Claim | Status |
 |---|---|
 | VTAM's actions depend on its predicted future-touch rows more than on a same-size future-camera swap | Not supported on any task. The rows do hold information about upcoming contact (C-003, chip), but no more than the current-touch rows |
-| VTAM uses touch through its current-touch rows, mainly as read from the late world-model layers | Supported on chip and wipe (open loop; C-002 replicates on held-back episodes) |
+| VTAM relies on touch more than on a camera view | Not supported (C-004). Swapping current-touch rows moves the joints 2-3x the noise floor, but swapping the same number of rows of one camera view moves them as much on chip and 2.5-3.7x more on wipe, in every contact phase. Late layers carry most of the effect for every view, not just touch |
 | Removing future-touch computation is a meaningful VTAM speed-up | Not supported: small on all three tasks |
 | Fewer action-denoising steps keep actions within noise | Suggestive only (diagnostic; no closed loop) |
 | Agent-built contact routines reduce acquisition cost | Not shown: rarely adopted by GLM-5.3; one-session lead |
@@ -95,10 +95,10 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 |---|---|---|
 | A routines | Stop with this model | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance |
 | B contact evidence | Stop with this model | No effect on the pilot; the line was ignored; revisit only with a stronger model |
-| C interpretability | Revise | Future-touch rows are not used beyond camera rows. The live pathway is current touch, read mainly from late world-model layers (C-002); next is what those rows encode, or a closed-loop test |
+| C interpretability | Stop the touch-specific angle (open loop) | Neither predicted future touch (C-001) nor current touch (C-004) moves VTAM's actions more than a same-size camera swap. Only a closed-loop test with touch-dependent outcomes could still change this |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2 and 3 (after the report above, same rules; C-003 exploratory)
+## Rounds 2-4 (after the report above, same rules; C-003 exploratory)
 
 | ID | Question | Result |
 |---|---|---|
@@ -109,15 +109,19 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | C-003 (exploratory) | Do cached rows predict quantities 0.9 s ahead beyond the current state? (linear probes, CPU) | Chip: late touch rows predict GelSight change far better than state (R2 gain +0.99 future-touch, +1.14 current-touch, +0.60 camera); future-touch adds nothing over current-touch. Wipe: all groups similar. Peel not interpretable. [results/cd/c3_probes.json](results/cd/c3_probes.json) |
 
+| C-004 | Is the current-touch effect specific to touch? (same-size current-camera control; chip, wipe; 8 episodes) | No. Joints, x floor: chip touch 3.05 [1.98, 8.56] vs cameras 3.73 and 2.21; wipe touch 2.17 [2.00, 2.45] vs cameras 8.08 and 5.54. Late share 0.65-0.86 for every view. Post hoc: no contact phase where touch beats the cameras. [results/cd/c4_specific.json](results/cd/c4_specific.json) |
+
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
 ## 6. Cheapest next experiments
 
-1. C, about 0.2 GPU-h: ablate late-layer current-touch rows during the whole chunk vs a size-matched camera control
-   on more episodes, to size the effect per action dimension and phase (contact onset vs steady contact).
-2. D and C in closed loop: test 3 action steps, and late-layer current-touch ablation, in a simulator VTAM runs in
-   (UniVTAC configs are unreleased; this needs the authors' release or a port).
-3. A or B with a stronger agent model (needs an Anthropic or OpenAI key), with at least 2 replicate arms per
+1. C and D in closed loop: VTAM in a simulator where touch decides the outcome (slip, insertion force), with touch and
+   same-size camera ablations. UniVTAC configs are unreleased; this needs the authors' release or a port. Open-loop
+   tests on these checkpoints are exhausted.
+2. A or B with a stronger agent model (needs an Anthropic or OpenAI key), with at least 2 replicate arms per
    condition, since one-arm comparisons here varied by up to 90%.
-4. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
+3. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
+
+Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
+effect" read as touch-specific until C-004 showed the camera rows behave the same way.
