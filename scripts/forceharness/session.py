@@ -5,6 +5,7 @@ and a short review in which the agent may rewrite its notes), then n held-out at
 feedback. Conditions differ in one capability:
   A0: notes memory (write_notes in the review).
   A1: A0 + define_routine / run_routine (routines.py), run locally by the harness.
+  B1: A0 + one surface-reference line in every primitive result (evidence.py); Track B, compared with A0.
 Every executed primitive, inside a routine or not, counts toward the same physical action budget (max_tool_calls).
 
   python scripts/forceharness/session.py --config configs/a001.yaml --cond A1 --block sessions --session 0 --out results/a001
@@ -26,6 +27,7 @@ from forceharness.agent.llm import LLMClient, ToolCall
 from forceharness.agent.loop import Episode, EpisodeConfig, LLMAgent
 from forceharness.eval.runner import _make_sim
 
+import evidence as ev
 import routines as rt
 
 NOTES_SCHEMA = dict(name="write_notes", description="Replace your session notes. They are shown to you at the start of "
@@ -90,7 +92,11 @@ class SessionEpisode(Episode):
             return [{"type": "text", "text": self.define(tc.args, "attempt")}]
         if tc.name == "run_routine":
             return self.run_routine(tc.args)
-        return super().run_tool(tc)
+        n_rep = len(self.reports)
+        parts = super().run_tool(tc)
+        if self.sess.cond == "B1" and len(self.reports) > n_rep:          # B1: one line before the robot-state line
+            parts.insert(len(parts) - 1, {"type": "text", "text": ev.surface_line(self.reports)})
+        return parts
 
     def define(self, spec: Dict[str, Any], where: str) -> str:
         self.n_define += 1
@@ -224,7 +230,7 @@ def run_attempt(cfg: Dict[str, Any], agent, sess: Session, out: Path) -> Dict[st
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--cond", required=True, choices=["A0", "A1"])
+    ap.add_argument("--cond", required=True, choices=["A0", "A1", "B1"])
     ap.add_argument("--block", required=True, choices=["calib", "sessions"])
     ap.add_argument("--session", type=int, required=True)
     ap.add_argument("--out", required=True)

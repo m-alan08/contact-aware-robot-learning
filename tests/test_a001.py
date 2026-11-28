@@ -128,3 +128,48 @@ def test_decision_rule_known_answers():
     assert decide(per_session(_fake_sessions(1100, [4, 4, 4])))["verdict"] == "contradicts"   # never cheaper
     assert decide(per_session(_fake_sessions(900, [4, 4, 4])))["verdict"] == "inconclusive"   # 10% < 25%
     assert not decide(per_session(_fake_sessions(700, [4, 4, 4], runs_a1=0)))["a1_used_routines_heldout"]
+
+
+# ----------------------------------------------------------------------------- Track B (evidence.py, condition B1)
+def _rep(prim, end_z, events=(), truth=None):
+    from forceharness.primitives.report import ContactEvent, ContactReport
+    evs = [ContactEvent(t=t, kind=k, force=4.0, detail=d, pos=p) for t, k, d, p in events]
+    return ContactReport(primitive=prim, params={}, termination="x", t_start=0, t_end=1, start_pos=[0, 0, 1], end_pos=[0, 0, end_z],
+                         commanded_disp=[0, 0, 0], actual_disp=[0, 0, 0], events=evs, wrench_rows=[], final_wrench=[0] * 6,
+                         peak_force=4.0, peak_torque=0.0, mean_force_in_contact=0.0, n_steps=1, truth=truth or {})
+
+
+DOWN_EV = (0.4, "contact_start", "reaction force mainly along +z (|F|=4.7 N)", [0, 0, 0.900])
+
+
+def test_surface_line_cases():
+    import evidence as ev
+    assert ev.surface_line([_rep("move_to", 0.95)]) == "surface reference: no downward contact measured yet in this attempt"
+    below = ev.surface_line([_rep("search", 0.892, [DOWN_EV])])
+    assert "8 mm below" in below and "this primitive" in below
+    above = ev.surface_line([_rep("search", 0.892, [DOWN_EV]), _rep("move_to", 0.949), _rep("insert", 0.917)])
+    assert "17 mm ABOVE" in above and "search, 2 primitives ago" in above
+    # time alignment: the most recent downward contact wins; side contacts and events without a position are ignored
+    later = (0.1, "contact_start", "reaction force mainly along +z (|F|=3.1 N)", [0, 0, 0.880])
+    side = (0.2, "contact_start", "reaction force mainly along -x (|F|=5 N)", [0, 0, 0.700])
+    nopos = (0.3, "contact_start", "reaction force mainly along +z", None)
+    s = ev.surface_line([_rep("search", 0.89, [DOWN_EV]), _rep("insert", 0.87, [later, side, nopos])])
+    assert "tool z 0.880" in s and "10 mm below" in s
+    assert len(above) < 140
+
+
+def test_surface_line_ignores_truth():
+    import evidence as ev
+    a = ev.surface_line([_rep("search", 0.89, [DOWN_EV], truth={"hole_xy": [0.1, 0.2]})])
+    b = ev.surface_line([_rep("search", 0.89, [DOWN_EV], truth={"hole_xy": [0.9, -0.5]})])
+    assert a == b and "hole" not in a
+
+
+def test_b1_adds_one_line_and_a0_is_unchanged(tmp_path):
+    call = ToolCall("x", "move_until_contact", {"direction": [0, 0, -1], "max_dist": 0.4, "f_threshold": 1.0})
+    a0 = [p["text"] for p in episode(tmp_path, cond="A0").run_tool(call)]
+    b1 = [p["text"] for p in episode(tmp_path, cond="B1").run_tool(call)]
+    plain = episode(tmp_path, cond="A0")
+    base = [p["text"] for p in super(SessionEpisode, plain).run_tool(call)]      # ForceHarness's own rendering
+    assert a0 == base
+    assert len(b1) == len(a0) + 1 and b1[:-2] == a0[:-1] and b1[-1] == a0[-1] and b1[-2].startswith("surface reference:")
