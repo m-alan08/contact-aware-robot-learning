@@ -41,3 +41,6 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
 - C-005 (`c5_provenance.json`): peel's released episodes fall outside its checkpoint's [q01, q99] in 6% of values vs
   about 2% for chip and wipe: more, but under the pre-registered mismatch threshold. The 26x peel open-loop error is
   not explained by normalization; peel stays excluded from claims.
+- C-006 (`c6_specific.json`): C-004 on peel. Touch is absent (joints 0.42x the floor [0.36, 0.50]), and so is
+  every camera view (0.47x and 0.19x): no current-view swap moves peel's actions above sampler noise. 8 episodes,
+  32 windows.

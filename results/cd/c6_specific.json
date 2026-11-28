@@ -1,0 +1,209 @@
+{
+ "experiment": "C-006",
+ "source": "scripts/vtam/analyze_cd.py specific_task (sha256 e759c2c3aec979cf..., matches the pre-registration) on /workspace/out/c4_specific_peel_full (volume 59wzjepkqi); 'specific' block of /workspace/results_c6/cd_summary.json",
+ "run": "RunPod RTX 4090 pod 3ev5waqi7na04o at 34e0783: peel 338 s, exit 0; analysis inside the guarded job; pod terminated itself on job exit (about 7 min)",
+ "note": "E = median over 4 sampler seeds of the RMS change in normalized joints (or gripper) vs native; ratio = E / sampler noise floor; spec = E(cur_tac_all) - max(E(cur_vis0_all), E(cur_vis1_all)); late_share = E(late) / E(all). Medians over 32 windows; CIs are episode-bootstrap 95% (8 episodes, 2000 resamples).",
+ "results": [
+  {
+   "task": "peel",
+   "n_windows": 32,
+   "episodes": [
+    0,
+    6,
+    12,
+    24,
+    30,
+    36,
+    48,
+    54
+   ],
+   "joints": {
+    "floor_median": 0.03893869370222092,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.016921421512961388,
+      "ratio_median": 0.4240725636482239,
+      "ratio_ci": [
+       0.36077582836151123,
+       0.5018704533576965
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.016204990446567535,
+      "ratio_median": 0.40639805793762207,
+      "ratio_ci": [
+       0.34649282693862915,
+       0.4692627787590027
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.018500465899705887,
+      "ratio_median": 0.47496461868286133,
+      "ratio_ci": [
+       0.4193327724933624,
+       0.6208856701850891
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.014969033189117908,
+      "ratio_median": 0.3865945637226105,
+      "ratio_ci": [
+       0.34740155935287476,
+       0.48508352041244507
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.007872769609093666,
+      "ratio_median": 0.19433008134365082,
+      "ratio_ci": [
+       0.13952597975730896,
+       0.21799544990062714
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.005412225611507893,
+      "ratio_median": 0.14176973700523376,
+      "ratio_ci": [
+       0.12275101244449615,
+       0.17963764071464539
+      ]
+     }
+    },
+    "spec_median": -0.005390605889260769,
+    "spec_ci": [
+     -0.009320985525846481,
+     -0.003494515083730221
+    ],
+    "spec_floor_median": -0.13566455245018005,
+    "spec_by_view": {
+     "cur_vis0": [
+      -0.009320985525846481,
+      -0.003494515083730221
+     ],
+     "cur_vis1": [
+      0.008062326349318027,
+      0.010573233477771282
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.9619954824447632,
+      "ci": [
+       0.9533310532569885,
+       0.9690945148468018
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.8281123638153076,
+      "ci": [
+       0.8137876987457275,
+       0.908612847328186
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.869297981262207,
+      "ci": [
+       0.8241874575614929,
+       0.9253623485565186
+      ]
+     }
+    },
+    "verdict": "absent"
+   },
+   "gripper": {
+    "floor_median": 0.009039781987667084,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.0028383389580994844,
+      "ratio_median": 0.309775173664093,
+      "ratio_ci": [
+       0.28782448172569275,
+       0.36469563841819763
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.002792076440528035,
+      "ratio_median": 0.30789560079574585,
+      "ratio_ci": [
+       0.263325035572052,
+       0.37035316228866577
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.0010787243954837322,
+      "ratio_median": 0.12247496843338013,
+      "ratio_ci": [
+       0.11163242161273956,
+       0.13670003414154053
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.0009098221198655665,
+      "ratio_median": 0.10245327651500702,
+      "ratio_ci": [
+       0.09802863746881485,
+       0.10877799987792969
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.0012238816125318408,
+      "ratio_median": 0.13466975092887878,
+      "ratio_ci": [
+       0.10543733090162277,
+       0.1793917566537857
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.0009881379082798958,
+      "ratio_median": 0.10720191895961761,
+      "ratio_ci": [
+       0.09709671139717102,
+       0.132626473903656
+      ]
+     }
+    },
+    "spec_median": 0.0014123236760497093,
+    "spec_ci": [
+     0.0009560056496411562,
+     0.0015974886482581496
+    ],
+    "spec_floor_median": 0.14641746878623962,
+    "spec_by_view": {
+     "cur_vis0": [
+      0.001581510528922081,
+      0.0020544487051665783
+     ],
+     "cur_vis1": [
+      0.001126107294112444,
+      0.001789576723240316
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.9914385080337524,
+      "ci": [
+       0.9690579175949097,
+       0.9973013997077942
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.887938380241394,
+      "ci": [
+       0.8319079279899597,
+       0.9779247045516968
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.8386057615280151,
+      "ci": [
+       0.7761983871459961,
+       0.9240866899490356
+      ]
+     }
+    },
+    "verdict": "absent"
+   }
+  }
+ ],
+ "reading": "Touch absent on peel, as predicted (C-001: 0.36x). Swapping the current GelSight rows moves the joints 0.42x the noise floor [0.36, 0.50]; same-size swaps of either camera view move them 0.47x [0.42, 0.62] and 0.19x [0.14, 0.22]. Secondary (pre-registered, descriptive): every current-view swap moves peel's joints and gripper less than the sampler noise floor, so in open loop peel's actions are dominated by the action sampler, not by any current view. A lead for the peel-error question (C-005), not a claim."
+}

@@ -366,6 +366,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 19:58 UTC: **C-006 done** ([results/cd/c6_specific.json](results/cd/c6_specific.json)): touch absent on
+  peel (joints 0.42x the floor [0.36, 0.50]), as predicted; both camera views also below the floor (0.47x, 0.19x), so
+  no current-view swap moves peel's actions above sampler noise (lead for the peel-error question). GPU pod
+  3ev5waqi7na04o ran about 7 min and terminated itself; GPU about 1.82 of 2 h.
 - 2026-11-28 19:46 UTC: **Round 5 registered** (A-009, C-006): the two coverage cells not yet run, weight sorting with Kimi
   and peel in the touch-vs-camera test. Both reuse frozen analysis code; pushed before any run.
 - 2026-11-28 17:25 UTC: **A-008 done (last Track A run)** ([results/a008/](results/a008/)): inconclusive. Routines'
