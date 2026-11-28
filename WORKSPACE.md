@@ -248,6 +248,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 07:45 UTC: **C-003 done (exploratory)** ([results/cd/c3_probes.json](results/cd/c3_probes.json)): future-touch
+  rows predict the GelSight change 0.9 s ahead on chip (R2 gain +0.99 over state) but no better than current-touch rows
+  (+1.14). Two earlier probe runs were invalid (per-fold scaling blew up on low-spread columns; fixed in b2011a1 and
+  b223889 with regression tests). Probe pod terminated; list-pods empty.
 - 2026-11-28 07:28 UTC: **C-002 done** ([results/cd/c2_localize.json](results/cd/c2_localize.json)): on held-back episodes the
   current-touch effect replicates (chip 2.98x, wipe 2.51x the noise floor) and the late world-model layers 19-27 carry
   most of it (share 0.78 and 0.80, above every random 9-layer group); early layers little. GPU pod terminated itself
