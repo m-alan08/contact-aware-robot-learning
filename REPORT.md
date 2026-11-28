@@ -132,8 +132,12 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
 ## 6. Cheapest next experiments
 
 1. C and D in closed loop: VTAM in a simulator where touch decides the outcome (slip, insertion force), with touch and
-   same-size camera ablations. UniVTAC configs are unreleased; this needs the authors' release or a port. Open-loop
-   tests on these checkpoints are exhausted.
+   same-size camera ablations and 3 vs 10 action steps. The UniVTAC simulator (Isaac Lab + TacEx) and its dataset are
+   public ([univtac/UniVTAC](https://github.com/univtac/UniVTAC)). VTAM's UniVTAC configs and simulation checkpoints
+   are not, and the released checkpoints are real-robot (xArm), so this means training VTAM on UniVTAC data ourselves
+   and evaluating through VTAM's `vtam_server.py`. Training on Futurama's H200; evaluation on L40S (Isaac Sim needs
+   RTX-class GPUs). First step: a 3 h H200 calibration job and a UniVTAC smoke job, to measure the training cost.
+   Open-loop tests on these checkpoints are exhausted.
 2. A and B are stopped with both agent models. Any future agent-memory study needs far more sessions per arm: two
    identical notes-only Kimi arms differed by 15 vs 7 held-out successes out of 30 (A-006).
    Cheapest route for that (not yet built): run Claude Code headless (`claude -p`) as the agent, with the sim's
