@@ -1,0 +1,12 @@
+# A-005: Tracks A and B with Kimi K3.1 Pro and replicate arms on the peg bucket: A0 (notes), A0r (exact A0 replicate:
+# arm-to-arm variance), A1s (routines, success after the last step), B1 (surface-reference line). Protocol from the base.
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [peg_in_hole_hard_ood]
+sessions:
+  - {practice: [9180, 9181, 9182, 9183, 9184], heldout: [9185, 9186, 9187, 9188, 9189]}
+  - {practice: [9190, 9191, 9192, 9193, 9194], heldout: [9195, 9196, 9197, 9198, 9199]}
+  - {practice: [9200, 9201, 9202, 9203, 9204], heldout: [9205, 9206, 9207, 9208, 9209]}
+  - {practice: [9210, 9211, 9212, 9213, 9214], heldout: [9215, 9216, 9217, 9218, 9219]}
