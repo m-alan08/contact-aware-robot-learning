@@ -13,7 +13,8 @@
 | C-001 | VTAM stage-2 checkpoints, chip / cucumber peel / whiteboard wipe, open loop on recorded episodes | native; donor, mean and reseed swaps of future-touch, future-camera and current-touch rows | 40 windows from 5 episodes per task and arm, 4 sampler seeds |
 | D-001 | same | full vs latefuse arm; 10 vs 5 action steps; timing-only variants | batch 1, bf16, 3 warmup + 10 timed calls |
 
-Agent model: GLM-5.3 on a RunPod public endpoint, the only LLM reachable with existing credits, used on both sides of
+Agent model: GLM-5.3 on a RunPod public endpoint, chosen as the only LLM reachable with the RunPod credits (Claude
+Code on the subscription was not considered; section 6), used on both sides of
 every comparison. Absolute success rates are not comparable to the ForceHarness paper (GPT-6 Astra).
 
 ## 2. Resources
