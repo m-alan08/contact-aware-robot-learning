@@ -174,3 +174,36 @@ def test_b1_adds_one_line_and_a0_is_unchanged(tmp_path):
     base = [p["text"] for p in super(SessionEpisode, plain).run_tool(call)]      # ForceHarness's own rendering
     assert a0 == base
     assert len(b1) == len(a0) + 1 and b1[:-2] == a0[:-1] and b1[-1] == a0[-1] and b1[-2].startswith("surface reference:")
+
+
+def _ps(rows):
+    import pandas as pd
+    cols = ["session", "cond", "false_claims", "heldout_success", "practice_tokens_in", "practice_prims", "routine_defs",
+            "heldout_routine_runs"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_b_rule_known_answers():
+    from analyze_ab import b_rule
+    base = [(s, "A0", 3, 4, 1000, 40, 0, 0) for s in (1, 2, 3)]
+    sup = _ps(base + [(1, "B1", 1, 4, 1000, 40, 0, 0), (2, "B1", 2, 4, 1000, 40, 0, 0), (3, "B1", 3, 3, 1000, 40, 0, 0)])
+    assert b_rule(sup, 2, 3)["verdict"] == "supports" and b_rule(sup, 2, 3)["fewer_total"] == 3
+    same = _ps(base + [(s, "B1", 3, 4, 1000, 40, 0, 0) for s in (1, 2, 3)])
+    assert b_rule(same, 2, 3)["verdict"] == "contradicts"
+    worse_ho = _ps(base + [(1, "B1", 0, 2, 1000, 40, 0, 0), (2, "B1", 0, 2, 1000, 40, 0, 0), (3, "B1", 0, 4, 1000, 40, 0, 0)])
+    assert b_rule(worse_ho, 2, 3)["verdict"] == "contradicts"
+    small = _ps(base + [(1, "B1", 2, 4, 1000, 40, 0, 0), (2, "B1", 3, 4, 1000, 40, 0, 0), (3, "B1", 3, 4, 1000, 40, 0, 0)])
+    assert b_rule(small, 2, 3)["verdict"] == "inconclusive"
+
+
+def test_a_rule_bucket_known_answers():
+    from analyze_ab import a_rule_bucket, sign_test
+    base = [(s, "A0", 0, 4, 1000, 40, 0, 0) for s in (0, 1)]
+    sup = _ps(base + [(s, "A1", 0, 4, 700, 40, 2, 3) for s in (0, 1)])
+    r = a_rule_bucket(sup)
+    assert r["verdict"] == "supports" and r["a1_routine_defs"] == 4 and r["a1_heldout_routine_runs"] == 6
+    assert a_rule_bucket(_ps(base + [(0, "A1", 0, 4, 700, 40, 0, 0), (1, "A1", 0, 4, 900, 40, 0, 0)]))["verdict"] == "inconclusive"
+    assert a_rule_bucket(_ps(base + [(s, "A1", 0, 4, 1200, 45, 0, 0) for s in (0, 1)]))["verdict"] == "contradicts"
+    assert a_rule_bucket(_ps(base + [(s, "A1", 0, 2, 700, 30, 0, 0) for s in (0, 1)]))["verdict"] == "contradicts"
+    st = sign_test([3, 1, 0, -1, 2])
+    assert (st["favourable"], st["unfavourable"], st["ties"]) == (3, 1, 1) and 0 < st["p_two_sided"] <= 1
