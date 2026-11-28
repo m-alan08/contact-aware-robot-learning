@@ -145,3 +145,12 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
 
 Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
 effect" read as touch-specific until C-004 showed the camera rows behave the same way.
+
+## 7. The brief's four questions
+
+| Question | Answer | Not tested |
+|---|---|---|
+| Can tactile feedback reduce the cost of learning a new task (reused contact responses)? | Not shown. Kimi builds and reuses routines (`find_hole`, `seat_peg`); GLM rarely does. No saving in practice tokens (A-003), held-out success (A-006) or test-time tokens (A-008) beyond the gap between identical arms (15 vs 7 of 30) | A touch-off arm (every arm had the same force readings); slip recovery; friction or compliance shifts |
+| What infrastructure helps an agent use touch? | Not shown for the one tool tested: the depth-below-surface line did not cut false success claims (B-001; A-005). The agent mentioned it in 9 of 30 attempts. A per-step success check stopped routines early (fixed in A-003) | Probing tools, failure localization, choice of correction |
+| How much does action generation rely on predicted future touch? | No more than on a same-size future-camera swap (C-001). Gripper below the noise floor on every task. The rows add nothing over current touch (C-003). Late layers carry the effect for every view (C-002, C-004) | Single attention heads; closed-loop grip, motion and recovery |
+| Can tactile prediction be reduced or removed at inference? | Removing it saves little: about 4% of a call, latefuse arm under 10% faster (D-001). 3 action steps are about 55% faster and stay within sampler noise (D-002, open loop) | A training-only future-touch variant; closed-loop success; unfamiliar contact conditions |
