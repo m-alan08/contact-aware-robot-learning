@@ -123,6 +123,32 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   least 3 fewer in total, and held-out success is never 2 or more below B0; *contradicts* if total false claims are
   not lower, or held-out success is 2 or more below B0 in 2 sessions; otherwise *inconclusive*.
 
+## A/B-002 pre-registration: task buckets (2026-11-28, before any bucket session)
+
+- **Question:** do the A-001 and B-001 directions hold on other contact tasks, or are they specific to peg insertion?
+- **Buckets** ([configs/a002.yaml](configs/a002.yaml)), each with A0, A1 and B1, 2 sessions (seeds 9110-9129, 5 practice
+  + 5 held-out each):
+
+  | Bucket | Task | Hidden variable | What it stresses | B1 relevance (expected) |
+  |---|---|---|---|---|
+  | insertion, shifted | `peg_in_hole_hard_ood` | hole position error 25 mm (vs 15 mm) | longer contact search | high |
+  | placement | `stack_gentle` | top of the lower cube, +-1 cm | finding a surface, gentle release | high |
+  | pressing | `wipe_hard` | table height up to 6 cm low | finding the table, 5-15 N window | medium |
+  | mechanism | `door_latch` | unlock angle 15-35 deg | press then pull, 15 N damage line | low |
+  | judgment | `weight_sort` | mass 0.15 or 0.60 kg | weighing, verdict | low |
+
+- **Per bucket (n = 2 sessions):** A *supports* if A1 practice input tokens or primitives are 25% lower in both
+  sessions with held-out success never 2+ below A0; B *supports* if B1 has fewer false claims in both sessions and 2+
+  fewer in total, held-out success never 2+ below A0. *Contradicts* / *inconclusive* as in A-001 and B-001.
+- **Pooled (secondary, descriptive):** over the 10 bucket-sessions, the number of sessions in which A1 is cheaper by
+  25%+, and in which B1 has fewer false claims, with an exact sign-test p-value. B1's effect is expected to be smaller
+  on the low-relevance buckets; if it is just as large there, the effect is not the surface information.
+- **Mechanism checks:** A1 routine definitions, rejected definitions and runs per bucket; B1 share of primitive results
+  with a downward-contact reference.
+- **Budget:** $8 cap per session; expected about $0.4 per arm-session (about $12 in total) and about 3 h on a 32 vCPU
+  CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
+  do not.
+
 ## Track B candidate gap (from calibration trace, not yet confirmed)
 
 Seed 9002: the agent called `search` (slide mode, normal_force 3 N) 3 cm above the block. The search arms when the

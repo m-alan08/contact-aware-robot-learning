@@ -1,0 +1,7 @@
+# A/B-002: A-001 (routines) and B-001 (surface line) across HiddenPhys task buckets.
+# Protocol, model, prices and budget come from the base config.
+base: a001.yaml
+tasks: [peg_in_hole_hard_ood, stack_gentle, wipe_hard, door_latch, weight_sort]
+sessions:
+  - {practice: [9110, 9111, 9112, 9113, 9114], heldout: [9115, 9116, 9117, 9118, 9119]}
+  - {practice: [9120, 9121, 9122, 9123, 9124], heldout: [9125, 9126, 9127, 9128, 9129]}
