@@ -136,6 +136,9 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
    tests on these checkpoints are exhausted.
 2. A and B are stopped with both agent models. Any future agent-memory study needs far more sessions per arm: two
    identical notes-only Kimi arms differed by 15 vs 7 held-out successes out of 30 (A-006).
+   Cheapest route for that (not yet built): run Claude Code headless (`claude -p`) as the agent, with the sim's
+   primitives as an MCP server. On a subscription there is no per-token cost (about $80 of the $88.73 here was
+   agent-model calls), within the subscription's usage limits. Results would not compare to the GLM/Kimi runs.
 3. Peel: the released episodes are only mildly outside the checkpoint's normalization range (6% vs 2%, C-005), so the
    26x open-loop error is unexplained; peel stays out of claims until the authors' training data are released. Lead
    (C-006): no current view moves peel's actions above sampler noise.
