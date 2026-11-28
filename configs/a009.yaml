@@ -1,0 +1,10 @@
+# A-009 (screen): the A-007 screen on weight_sort, the one A/B-002 bucket not yet run with Kimi K3.1 Pro.
+# 2 sessions, arms A0, A0r, A1s sharing seeds. Protocol from the base.
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [weight_sort]
+sessions:
+  - {practice: [9330, 9331, 9332, 9333, 9334], heldout: [9335, 9336, 9337, 9338, 9339]}
+  - {practice: [9340, 9341, 9342, 9343, 9344], heldout: [9345, 9346, 9347, 9348, 9349]}
