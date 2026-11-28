@@ -28,16 +28,18 @@ def gel_change(data_root, task, win):
 
 
 def loeo_r2(X, y, ep, k, alpha):
-    """Leave-one-episode-out ridge on standardized features reduced to k PCA components (fit on the training fold)."""
+    """Leave-one-episode-out ridge on features standardized over all windows (label-free, so no target leakage; per-fold
+    scaling blew up on columns that barely vary in the training episodes), reduced to k PCA components fit on the
+    training fold."""
     pred = np.zeros_like(y)
+    sd = X.std(0)
+    Xs = (X[:, sd > 1e-4] - X[:, sd > 1e-4].mean(0)) / sd[sd > 1e-4]
     for e in np.unique(ep):
         tr, te = ep != e, ep == e
-        mu, sd = X[tr].mean(0), X[tr].std(0)
-        keep = sd > 1e-4                                # drop columns (nearly) constant in the training fold
-        mu, sd, Xa = mu[keep], sd[keep], X[:, keep]
-        Z = (Xa[tr] - mu) / sd
+        mu = Xs[tr].mean(0)
+        Z = Xs[tr] - mu
         V = np.linalg.svd(Z, full_matrices=False)[2][: min(k, Z.shape[1])]
-        P, Pt = Z @ V.T, ((Xa[te] - mu) / sd) @ V.T
+        P, Pt = Z @ V.T, (Xs[te] - mu) @ V.T
         w = np.linalg.solve(P.T @ P + alpha * np.eye(P.shape[1]), P.T @ (y[tr] - y[tr].mean()))
         pred[te] = Pt @ w + y[tr].mean()
     return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())

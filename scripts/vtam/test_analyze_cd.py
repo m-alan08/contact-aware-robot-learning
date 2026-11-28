@@ -98,3 +98,5 @@ def test_probe_constant_training_column_does_not_explode():
     X[:, 0] = np.where(ep == 4, 3.0, 1e-7 * r.normal(size=n))                  # nearly constant except in one episode
     y = X[:, 1] + 0.1 * r.normal(size=n)
     assert loeo_r2(X, y, ep, 4, 1.0) > 0.5
+    X[:, 0] = np.where(ep == 4, 3.0, 1e-3 * r.normal(size=n))                  # small but non-trivial training spread
+    assert loeo_r2(X, y, ep, 4, 1.0) > 0.5
