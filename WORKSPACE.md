@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | user: OK A-005 (~$15-20)? |
-| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | user: OK A-005? |
+| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | running A-005 |
+| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | running A-005 |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
@@ -149,13 +149,19 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
-## Proposed A-005 (not run; needs the user's OK): A and B with Kimi K3.1 Pro, replicate arms
+## A-005 pre-registration (2026-11-28, before any run): A and B with Kimi K3.1 Pro, replicate arms
 
-`peg_in_hole_hard_ood`, 4 sessions (seeds 9180-9219), arms A0, A0r (exact A0 replicate), A1s and B1 sharing seeds,
-Kimi K3.1 Pro via `moonshot-kimi`. A rule: the A-003 rule unchanged (`analyze_a003.decide`). B rule: B1 has fewer
-false success claims than A0 by more than |A0r - A0| in 3 or more of 4 sessions, with held-out success never 2+ below
-A0. Cost: about $1 per session billed in A-004 (logged no-cache cost about $3), so about $15-20 for 16 sessions; $8
-cap per session; one CPU pod (about 16 vCPU, about $0.5/h) under `runpod_guard.sh`.
+Run under the standing goal ("keep iterating ... run the RunPod experiments"), CPU and API only, about $15-20.
+`peg_in_hole_hard_ood`, 4 sessions (seeds 9180-9219, [configs/a005.yaml](configs/a005.yaml)), arms A0, A0r (exact A0
+replicate), A1s and B1 sharing seeds, Kimi K3.1 Pro via `moonshot-kimi`. **A rule:** the A-003 rule unchanged
+(`analyze_a003.decide`: A1s saves at least 25% of A0's practice input tokens and more than the A0r-A0 spread in 3+ of
+4 sessions, held-out success never 2+ below A0, routines run in held-out attempts in 2+ sessions -> supports; not
+cheaper in 3+ sessions or 2+ lower held-out in 2+ sessions -> contradicts; else inconclusive). **B rule:** B1 has
+fewer false success claims than A0 by more than |A0r - A0| in 3+ of 4 sessions, with held-out success never 2+ below
+A0 -> supports; B1 not fewer in 3+ sessions, or held-out 2+ below in 2+ sessions -> contradicts; else inconclusive.
+Analysis: [analyze_a005.py](scripts/forceharness/analyze_a005.py), sha256 `c1f8db003386b76d...`. Budget: $8 logged cap per
+session (logged cost charges cached input at full price; A-004 billed about $1 per session); one 8-vCPU CPU pod
+(about $0.24/h) under `runpod_guard.sh`, two waves of 8 sessions, job cap 240 min.
 
 ## A-004 (feasibility calibration, 2026-11-28, before the run): does a stronger agent model change Tracks A/B?
 
