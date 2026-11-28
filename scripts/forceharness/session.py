@@ -6,6 +6,8 @@ feedback. Conditions differ in one capability:
   A0: notes memory (write_notes in the review).
   A1: A0 + define_routine / run_routine (routines.py), run locally by the harness.
   B1: A0 + one surface-reference line in every primitive result (evidence.py); Track B, compared with A0.
+  A0r: identical to A0 (a replicate arm that measures arm-to-arm variance; A-003).
+  A1s: A1 with success_if judged once, after the last step (A-003).
 Every executed primitive, inside a routine or not, counts toward the same physical action budget (max_tool_calls).
 
   python scripts/forceharness/session.py --config configs/a001.yaml --cond A1 --block sessions --session 0 --out results/a001
@@ -35,6 +37,7 @@ NOTES_SCHEMA = dict(name="write_notes", description="Replace your session notes.
                     parameters={"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]})
 END_SCHEMA = dict(name="end_review", description="Finish the review.", parameters={"type": "object", "properties": {}})
 NON_PRIM = {"scene", "done", "define_routine", "run_routine"}
+ROUTINE_SCHEMA = {"A1": rt.DEFINE_SCHEMA, "A1s": rt.DEFINE_SCHEMA_LAST}     # conditions that get routines
 
 
 @dataclasses.dataclass
@@ -65,8 +68,8 @@ class SessionEpisode(Episode):
         self.notes_max = notes_max
         self.n_define = self.n_define_err = self.n_runs = 0
         self.prim_names = [t["name"] for t in self.tools if t["name"] not in NON_PRIM]
-        if sess.cond == "A1":
-            extra = ([rt.DEFINE_SCHEMA] if sess.phase == "practice" else []) + [rt.RUN_SCHEMA]
+        if sess.cond in ROUTINE_SCHEMA:
+            extra = ([ROUTINE_SCHEMA[sess.cond]] if sess.phase == "practice" else []) + [rt.RUN_SCHEMA]
             self.tools = self.tools[:-1] + extra + self.tools[-1:]
 
     def system_prompt(self) -> str:
@@ -80,7 +83,7 @@ class SessionEpisode(Episode):
                     "initial state. There is no feedback after test attempts. Use what you learned in practice.")
         txt = super().system_prompt() + "\n\n" + head
         txt += "\n\nYour notes from earlier attempts:\n" + (s.notes or "(none yet)")
-        if s.cond == "A1":
+        if s.cond in ROUTINE_SCHEMA:
             txt += ("\n\nRoutines: you can run routines (run_routine)" +
                     (" and define them (define_routine)" if s.phase == "practice" else "") + ". Your routines:\n" +
                     ("\n".join(r.listing() for r in s.lib.values()) or "(none yet)"))
@@ -149,9 +152,12 @@ class SessionEpisode(Episode):
             if hit:
                 status = f"failed (fail_if {hit[0]} held at step {i})"
                 break
-            if r.success_if and all(rt.holds(c, rep, self.prims.grip_closed) for c in r.success_if):
+            if self.sess.cond != "A1s" and r.success_if and all(rt.holds(c, rep, self.prims.grip_closed) for c in r.success_if):
                 status = "success"
                 break
+        if status is None and self.sess.cond == "A1s" and r.success_if:     # judged on the last step only
+            ok = all(rt.holds(c, self.reports[-1], self.prims.grip_closed) for c in r.success_if)
+            status = "success" if ok else "completed (success_if did not hold after the last step)"
         if status is None:
             status = "completed (success_if never held)" if r.success_if else "completed"
         r.runs.append(dict(phase=self.sess.phase, attempt=self.sess.k, seed=self.sess.seed, status=status.split(" ")[0],
@@ -164,10 +170,10 @@ def review(ep: SessionEpisode, rec: Dict[str, Any], turns: int) -> Dict[str, Any
     """After a practice attempt: tell the agent the task-check result and let it rewrite notes (and routines in A1)."""
     s = ep.sess
     tools = [dict(NOTES_SCHEMA, description=NOTES_SCHEMA["description"].format(n=ep.notes_max))]
-    tools += [rt.DEFINE_SCHEMA] if s.cond == "A1" else []
+    tools += [ROUTINE_SCHEMA[s.cond]] if s.cond in ROUTINE_SCHEMA else []
     tools += [END_SCHEMA]
     what = "notes" + (" and routines (define_routine saves a sequence of steps that the harness then runs with one "
-                      "run_routine call)" if s.cond == "A1" else "")   # A-001 amendment 1 (after session 0)
+                      "run_routine call)" if s.cond in ROUTINE_SCHEMA else "")   # A-001 amendment 1 (after session 0)
     ep.messages.append({"role": "user", "parts": [{"type": "text", "text":
         f"Practice attempt {s.k + 1} of {s.n} is over (stopped: {rec['stop_reason']}). Task check: "
         f"{'PASSED' if rec['success'] else 'FAILED'}. Update your {what} for the next attempts, then call end_review."}]})
@@ -190,7 +196,7 @@ def review(ep: SessionEpisode, rec: Dict[str, Any], turns: int) -> Dict[str, Any
             elif tc.name == "write_notes":
                 s.notes = str(tc.args["text"])[:ep.notes_max]
                 out = f"notes saved ({len(s.notes)} characters)."
-            elif tc.name == "define_routine" and s.cond == "A1":
+            elif tc.name == "define_routine" and s.cond in ROUTINE_SCHEMA:
                 out = ep.define(tc.args, "review")
             elif tc.name == "end_review":
                 end, out = True, "review ended"
@@ -232,7 +238,7 @@ def run_attempt(cfg: Dict[str, Any], agent, sess: Session, out: Path) -> Dict[st
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--cond", required=True, choices=["A0", "A1", "B1"])
+    ap.add_argument("--cond", required=True, choices=["A0", "A0r", "A1", "A1s", "B1"])
     ap.add_argument("--block", required=True, choices=["calib", "sessions"])
     ap.add_argument("--session", type=int, required=True)
     ap.add_argument("--out", required=True)

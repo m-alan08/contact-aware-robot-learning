@@ -48,6 +48,12 @@ DEFINE_SCHEMA = dict(
         "timeout_s": {"type": "number", "description": f"simulated seconds, at most {MAX_TIMEOUT_S:g}"}},
         "required": ["name", "steps", "timeout_s"]},
 )
+# A-003 variant: success is judged once, after the last step (the only A-001 routine stopped after its first step
+# because its success_if already held there); fail_if is still checked after every step.
+_EVERY = "after every step the routine fails if any fail_if holds and succeeds as soon as all success_if hold."
+assert _EVERY in DEFINE_SCHEMA["description"]
+DEFINE_SCHEMA_LAST = dict(DEFINE_SCHEMA, description=DEFINE_SCHEMA["description"].replace(
+    _EVERY, "after every step the routine fails if any fail_if holds; after the last step it succeeds if all success_if hold."))
 RUN_SCHEMA = dict(
     name="run_routine",
     description="Run a routine you defined, optionally overriding its parameters. Returns each step's result and why it stopped.",

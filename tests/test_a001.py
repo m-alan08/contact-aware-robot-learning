@@ -229,3 +229,24 @@ def test_review_answers_malformed_write_notes(tmp_path):
     review(ep, {"stop_reason": "done", "success": False}, turns=3)
     tool = [m["parts"][0]["text"] for m in ep.messages if m["role"] == "tool"]
     assert tool[0].startswith("tool error: write_notes needs a text argument") and ep.sess.notes == "ok"
+
+
+# ----------------------------------------------------------------------------- A-003 conditions
+def test_a1s_judges_success_after_the_last_step(tmp_path):
+    spec = dict(SPEC, name="s", success_if=[{"termination": ["contact"]}])
+    a1 = episode(tmp_path, cond="A1", lib={"s": rt.make(spec, {})})
+    assert a1.run_routine({"name": "s"})[-1]["text"].startswith("routine s -> success after 1 of 2")
+    a1s = episode(tmp_path, cond="A1s", lib={"s": rt.make(spec, {})})
+    out = a1s.run_routine({"name": "s"})[-1]["text"]
+    assert "after 2 of 2" in out and "success_if did not hold after the last step" in out
+    last = episode(tmp_path, cond="A1s", lib={"s": rt.make(dict(spec, success_if=[{"termination": ["completed"]}]), {})})
+    assert last.run_routine({"name": "s"})[-1]["text"].startswith("routine s -> success after 2 of 2")
+    fail = episode(tmp_path, cond="A1s", lib={"f": rt.make(dict(SPEC, name="f", fail_if=[{"progress": [0, 0, -1], "min": 0.01}]), {})})
+    assert "failed (fail_if 0 held at step 0)" in fail.run_routine({"name": "f"})[-1]["text"]   # failures still stop early
+
+
+def test_a0r_matches_a0_and_a1s_describes_its_rule(tmp_path):
+    a0, a0r = episode(tmp_path, cond="A0"), episode(tmp_path, cond="A0r")
+    assert a0r.system_prompt() == a0.system_prompt() and [t["name"] for t in a0r.tools] == [t["name"] for t in a0.tools]
+    desc = {t["name"]: t["description"] for t in episode(tmp_path, cond="A1s").tools}["define_routine"]
+    assert "after the last step it succeeds if all success_if hold" in desc and desc != rt.DEFINE_SCHEMA["description"]
