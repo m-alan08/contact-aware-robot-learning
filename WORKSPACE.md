@@ -224,6 +224,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 05:40 UTC: **D-002 done** ([results/cd/d2_steps.json](results/cd/d2_steps.json)): 3 action steps is the smallest
+  count within the sampler noise floor on chip and wipe (0.96x, 0.77x), at 109-110 ms per call vs 242 ms. The GPU pod
+  terminated itself 5 min after creation (job guard on exit); total GPU about 1.3 h of 2. **A-003 running**: CPU pod
+  ynqjly7a20ztbn in EU-RO-1 writes to the network volume (/workspace/a003/runs/a003), boot cap 4 h, job guard on exit.
 - 2026-11-28 05:25 UTC: **All RunPod runs done; no pods running.** door_latch finished; the bucket pod archived its
   runs and terminated itself. A/B-002 complete ([results/a002/](results/a002/)). The archive's sha256 did not match the
   uploader's (gzip CRC and all session logs verify); cause found in the receiver (early replies broke curl's pipe, so
