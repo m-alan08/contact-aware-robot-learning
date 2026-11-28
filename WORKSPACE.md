@@ -8,7 +8,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
+| A routines vs memory | stop on peg; screening other buckets (A-007) | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
 | B contact evidence | stop | 2026-11-28 | GLM: B-001 contradicts. Kimi: A-005 B rule contradicts (fewer false claims in 1 of 4 sessions) | - |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
@@ -148,6 +148,18 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 - **Budget:** $8 cap per session; expected about $0.4 per arm-session (about $12 in total) and about 3 h on a 32 vCPU
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
+
+## A-007 pre-registration (2026-11-28, before any run): screen routines on the other task buckets
+
+A-006 settled routines on the peg bucket only. A null there does not rule out a large gain on tasks where a
+repeatable procedure matters more. A-007 screens the other A/B-002 buckets (`stack_gentle`, `wipe_hard`,
+`door_latch`; `weight_sort` excluded, it was at ceiling) with Kimi K3.1 Pro: 2 sessions per bucket (seeds 9280-9299,
+[configs/a007.yaml](configs/a007.yaml)), arms A0, A0r, A1s sharing seeds. **Screen rule, per bucket:** d = A1s
+held-out successes - mean(A0, A0r) per session; *candidate* (for a later confirmatory run, which needs the user's OK)
+only if d >= 2 in both sessions; *uninformative* if both notes arms are at 5 of 5 in both sessions; otherwise *no
+large effect seen*. No claim either way: 2 sessions detect only large effects (identical arms differed by up to 8 of 30
+in A-006). Analysis: [analyze_a007.py](scripts/forceharness/analyze_a007.py), sha256 `b9bcfb8841048210...`. Budget: $8 logged cap
+per session, about $18-25 billed; 8-vCPU CPU pod under `runpod_guard.sh`, two waves of 9, job cap 270 min.
 
 ## C-005 (data check, 2026-11-28, before the run): does the released peel data match the peel checkpoint?
 
