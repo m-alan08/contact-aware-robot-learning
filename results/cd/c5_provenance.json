@@ -1,0 +1,33 @@
+{
+ "experiment": "C-005 (data check)",
+ "source": "scripts/vtam/provenance.py at 6f10522 on the volume (/workspace/results_c5.json); CPU pod pxuw7ssbh6zh2r (deleted)",
+ "outside_q01_q99": {
+  "chip": {
+   "episodes": 8,
+   "frames": 2081,
+   "state_mean": 0.023,
+   "state_max": 0.09,
+   "action_mean": 0.008,
+   "action_max": 0.035
+  },
+  "peel": {
+   "episodes": 8,
+   "frames": 1457,
+   "state_mean": 0.064,
+   "state_max": 0.128,
+   "action_mean": 0.064,
+   "action_max": 0.128
+  },
+  "wipe": {
+   "episodes": 8,
+   "frames": 2086,
+   "state_mean": 0.019,
+   "state_max": 0.043,
+   "action_mean": 0.018,
+   "action_max": 0.043
+  }
+ },
+ "rule": "mismatch if peel mean >= 3x the larger control and >= 0.1",
+ "verdict": "not a mismatch: peel state 0.064 = 2.8x chip's 0.023; action 0.064 = 3.6x wipe's 0.018 but under 0.1",
+ "reading": "Peel's released episodes sit somewhat more often outside its checkpoint's normalization range (6% vs about 2%), but not enough to explain a 26x larger open-loop error. The peel error stays unexplained (other candidates: different episodes from training, a harder task, the step-50000 checkpoint). Peel remains excluded from claims."
+}

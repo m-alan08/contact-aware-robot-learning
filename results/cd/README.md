@@ -38,3 +38,6 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
   current rows move the joints as much on chip (touch 3.05x the floor, cameras 3.73x and 2.21x) and 2.5-3.7x more on
   wipe (touch 2.17x, cameras 8.08x and 5.54x). Late layers carry most of every view's effect (0.65-0.86). 8 episodes,
   32 windows per task.
+- C-005 (`c5_provenance.json`): peel's released episodes fall outside its checkpoint's [q01, q99] in 6% of values vs
+  about 2% for chip and wipe: more, but under the pre-registered mismatch threshold. The 26x peel open-loop error is
+  not explained by normalization; peel stays excluded from claims.
