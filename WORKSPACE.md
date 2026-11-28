@@ -8,7 +8,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop (A-008 inconclusive; last A run) | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
+| A routines vs memory | stop (A-008 inconclusive; A-009 ceiling) | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
 | B contact evidence | stop | 2026-11-28 | GLM: B-001 contradicts. Kimi: A-005 B rule contradicts (fewer false claims in 1 of 4 sessions) | - |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
@@ -366,6 +366,9 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 20:15 UTC: **A-009 done (screen)** ([results/a009/](results/a009/)): uninformative (ceiling), as predicted;
+  every arm solved all 10 weight-sorting attempts in both sessions, no false claims. Round 5 billed about $2.20
+  (balance $51.67; total $88.70). Every task bucket in the coverage table has now been run.
 - 2026-11-28 19:58 UTC: **C-006 done** ([results/cd/c6_specific.json](results/cd/c6_specific.json)): touch absent on
   peel (joints 0.42x the floor [0.36, 0.50]), as predicted; both camera views also below the floor (0.47x, 0.19x), so
   no current-view swap moves peel's actions above sampler noise (lead for the peel-error question). GPU pod

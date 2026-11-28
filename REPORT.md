@@ -20,8 +20,8 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $86.50 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $62.24) | prepaid balance $140.39 to $53.89; the 80 GB network volume (about $0.19/day) still holds the raw archives |
-| GPU | about 1.8 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
+| RunPod total | $88.70 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $62.24, round 5 $2.20) | prepaid balance $140.39 to $51.67; the 80 GB network volume (about $0.19/day) still holds the raw archives |
+| GPU | about 1.81 GPU-h of the 2 GPU-h cap (billing: $1.61 at $0.89/h), one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
 | CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
 | Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
 | Failed or invalid runs | A-001 session 0 (routine tool unused, amendment 1); door latch B1 session 0 crashed on a runner bug (kept as `crashed_B1_s0_keyerror`, rerun on the same seeds) | |
@@ -71,7 +71,8 @@ median over 40 windows [episode-bootstrap 95% CI]. Joints unless noted.
   recorded joints better than the full arm on chip and wipe (paired difference about -0.0023 rad, CIs below 0).
 - Peel caution: open-loop joint error 0.20 rad (chip and wipe 0.0076-0.0078) and every swap stays below noise. C-005: the
   released peel episodes mostly sit inside the checkpoint's normalization range (6% of values outside vs 2%), so the
-  cause is unknown; peel is excluded from claims.
+  cause is unknown; peel is excluded from claims. C-006: same-size swaps of either camera view also stay below noise
+  (0.47x, 0.19x; touch 0.42x), so in open loop peel's actions follow the action sampler, not any current view.
 
 **D: where the time goes** (RTX 4090, batch 1, bf16). Full arm at 10 action steps: VAE 18 ms, world model 35 ms,
 action expert 189-206 ms, call 242-260 ms, peak 5.2 GB. Dropping future slots or the touch view saves about 9 ms
@@ -99,7 +100,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | C interpretability | Stop the touch-specific angle (open loop) | Neither predicted future touch (C-001) nor current touch (C-004) moves VTAM's actions more than a same-size camera swap. Only a closed-loop test with touch-dependent outcomes could still change this |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility, A-006 and A-008 confirmatory)
+## Rounds 2-5 (after the report above, same rules; C-003 exploratory, A-004 feasibility, A-006 and A-008 confirmatory)
 
 | ID | Question | Result |
 |---|---|---|
@@ -122,6 +123,8 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | A-007 (screen) | Routines on stack, wipe and door with Kimi (2 sessions per bucket) | No candidate: Kimi solves stack and wipe in every arm (ceiling); door near ceiling, no large effect. [results/a007/](results/a007/) |
 | A-008 (confirmatory, last A run) | On solved tasks, do routines cut held-out tokens? (stack, wipe; 6 fresh sessions) | Inconclusive: below both notes arms in 4 of 6 (rule 5), median saving 24% (rule 25%); two sessions saved tokens without running routines. [results/a008/](results/a008/) |
+| A-009 (screen) | Routines on weight sorting with Kimi (the last empty agent cell; 2 sessions) | Uninformative (ceiling), as predicted: every arm solved all 10 attempts in both sessions; no false claims. [results/a009/](results/a009/) |
+| C-006 | C-004 on peel (the last empty VTAM cell; 8 episodes) | Touch absent, as predicted: joints 0.42x the floor [0.36, 0.50]. Both camera views also below the floor (0.47x [0.42, 0.62], 0.19x [0.14, 0.22]): no current-view swap moves peel's actions above sampler noise (lead for the peel error, no claim). [results/cd/c6_specific.json](results/cd/c6_specific.json) |
 
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
@@ -134,7 +137,8 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
 2. A and B are stopped with both agent models. Any future agent-memory study needs far more sessions per arm: two
    identical notes-only Kimi arms differed by 15 vs 7 held-out successes out of 30 (A-006).
 3. Peel: the released episodes are only mildly outside the checkpoint's normalization range (6% vs 2%, C-005), so the
-   26x open-loop error is unexplained; peel stays out of claims until the authors' training data are released.
+   26x open-loop error is unexplained; peel stays out of claims until the authors' training data are released. Lead
+   (C-006): no current view moves peel's actions above sampler noise.
 
 Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
 effect" read as touch-specific until C-004 showed the camera rows behave the same way.
