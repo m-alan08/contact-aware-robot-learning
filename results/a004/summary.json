@@ -1,0 +1,21 @@
+{
+ "experiment": "A-004 (feasibility calibration, no claim)",
+ "model": "kimi-k3.1-pro via RunPod public endpoint moonshot-kimi",
+ "task": "peg_in_hole_hard_ood",
+ "seeds": "9170-9179 (shared across arms)",
+ "source": "analyze_a001.per_session on analyze_ab.load(/workspace/a003/runs/a004) on the volume; CPU pod arna1ti49197ws (51 min, terminated itself), read-out pod e2l35fn78wupod (deleted)",
+ "cost_note": "session_cost_usd charges cached input at the full $2/M (no cached price listed). The prepaid balance fell $3.19 over the whole run including pods ($115.94 to $112.75), so the endpoint does discount cached input.",
+ "guide": {
+  "A0_heldout_1_to_4": true,
+  "A0_cost_at_most_6usd": true,
+  "A1s_runs_routine_in_heldout": true,
+  "B1_at_least_2_fewer_false_claims": false,
+  "propose_full_round": true
+ },
+ "glm_reference_same_bucket": {
+  "A0_heldout_per_session": "0-3 of 5",
+  "false_claims_per_session": "1-7",
+  "routine_defs_A001_pilot": "1 in 15 reviews"
+ },
+ "reading": "Kimi K3.1 Pro adopts routines (A1s defined 8 and ran them 10 times in held-out attempts) but they did not produce held-out successes (0 of 5, vs A0 1 and B1 3). A1s used 51% fewer practice input tokens than A0 and B1 70% fewer. One session per arm: GLM arms varied by up to 90%, so none of these differences is evidence. By the pre-registered guide, a replicate-arm round is worth proposing; it needs the user's OK."
+}

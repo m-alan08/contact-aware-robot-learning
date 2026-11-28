@@ -1,0 +1,4 @@
+session,cond,practice_tokens_in,practice_tokens_out,practice_tokens_cached,practice_model_calls,practice_prims,practice_wall_s,practice_sim_s,practice_reset_s,practice_cost_usd,practice_success,heldout_success,heldout_n,heldout_tokens_in,false_claims,routine_defs,routine_def_errors,heldout_routine_runs,incomplete,session_cost_usd,heldout_claims,heldout_false_claims
+0,A0,951097,36577,817408,92,97,1484.3,983.8,21.62,2.268,1,1,5,1567621,3,0,0,0,0,5.8,2,1
+0,A1s,463483,19079,343552,51,35,828.6,1963.7,21.62,1.1178,3,0,5,860589,1,8,1,10,0,3.05,1,1
+0,B1,285283,17963,198144,42,25,766.1,1417.3,20.54,0.7502,3,3,5,179134,2,0,0,0,0,1.17,5,2
