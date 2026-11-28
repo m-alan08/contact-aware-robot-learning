@@ -123,7 +123,7 @@ def test_intervene_full(assets):
     meta = json.load(open(os.path.join(out, "meta.json")))
     assert meta["conds"] == conds and len(meta["ckpt_sha256_first64MB"]) == 64 and meta["views"] == ["realsense_0", "realsense_1", "gelsight"]
     F = np.load(os.path.join(out, "feats.npz"))
-    assert F["buf_pool"].shape == (N_WIN, 3, 3, 6, 24) and F["buf_pool"].dtype == np.float16
+    assert F["buf_pool"].shape == (N_WIN, 3, 3, 6, 24) and F["buf_pool"].dtype == np.float32
     assert F["lat_pool"].shape == (N_WIN, 3, 4, 16)
     wn = np.load(os.path.join(out, "windows.npz"))
     assert (wn["ep"] != wn["ep"][wn["donor"]]).all() and wn["gt_state"].shape == (N_WIN, 54, 16)
@@ -162,3 +162,11 @@ def test_profile_with_cpu_shim(assets, monkeypatch):
     assert all(v["max_abs_diff_vs_pilot"] == 0 for v in P["pipeline"].values())
     S = np.load(os.path.join(out, "steps_actions.npz"))["norm"]   # [W, steps, K, 54, 26]
     assert S.shape[:2] == (N_WIN, 2) and np.isfinite(S).all() and not np.array_equal(S[:, 0], S[:, 1])
+
+
+def test_pooled_features_survive_large_activations():
+    """G1 on the real weights failed: float16 pooling overflowed (DiT hidden states exceed 65504). Pool must stay finite."""
+    from einops import reduce
+    b = torch.full((28, 3, 288, 8), 1e5, dtype=torch.bfloat16)          # [L, v, (f h w), d] with a massive activation
+    p = pilot.pool_buffer(b, F=6, h=6)
+    assert p.dtype == torch.float32 and torch.isfinite(p).all() and p.shape == (28, 3, 6, 8)

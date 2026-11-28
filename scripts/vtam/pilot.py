@@ -187,6 +187,10 @@ def pipeline_action(c, pipe, x, hist, n, seed):  # upstream reference call (full
     return out["action"][0].float()
 
 
+def pool_buffer(b, F, h):  # [L, v, (f h w), d] -> [L, v, f, d] float32 (hidden states exceed the float16 range)
+    return reduce(b.float(), "l v (f h w) d -> l v f d", "mean", f=F, h=h)
+
+
 def observe(c, W, seed):  # one WM pass per window -> CPU buffers, late tokens, history, features
     bufs, lats, lates, hists = [], [], [], []
     for w in W:
@@ -196,8 +200,8 @@ def observe(c, W, seed):  # one WM pass per window -> CPU buffers, late tokens, 
         lats.append(lat)
         lates.append(late)
         hists.append(history(c, w))
-    pool = [reduce(b.float(), "l v (f h w) d -> l v f d", "mean", f=c.F, h=c.h).half() for b in bufs]  # [28, v, 6, 2048]
-    lpool = [reduce(z.float(), "v (m h w) c -> v m c", "mean", m=c.M, h=c.h).half() for z in lats]  # [3, 4, 128]
+    pool = [pool_buffer(b, c.F, c.h) for b in bufs]  # [28, v, 6, 2048]
+    lpool = [reduce(z.float(), "v (m h w) c -> v m c", "mean", m=c.M, h=c.h) for z in lats]  # [3, 4, 128]
     assert all(torch.isfinite(p).all() for p in pool)
     return bufs, lats, lates, hists, dict(buf_pool=torch.stack(pool).numpy(), lat_pool=torch.stack(lpool).numpy())
 
