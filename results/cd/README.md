@@ -24,3 +24,6 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
 - Across chip, peel and wipe: future-touch rows never move actions more than a same-size future-camera swap, the
   gripper never responds to them, and only wipe clears the noise floor. The localization gate (effect present in 2+
   tasks) is not met, so no layer-level GPU stage was run.
+- D-002 (`d2_steps.json`): action-step sweep, full arm, chip and wipe. Joint change vs 10 steps, x the noise floor:
+  5 steps 0.47 / 0.39, 3 steps 0.96 / 0.77, 2 steps 1.24 / 1.19, 1 step 2.90 / 2.87. 3 steps is the smallest within
+  noise on both, at 109-110 ms per call (vs 242). Open loop; a diagnostic, not a method.

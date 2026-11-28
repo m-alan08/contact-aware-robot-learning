@@ -1,0 +1,6 @@
+{"experiment":"D-002","source":"scripts/vtam/analyze_cd.py --prefix d2_ on /workspace/out/d2_profile_* (volume 59wzjepkqi)","arm":"full","windows":5,"sampler_seeds":[42,43,44,45],
+ "joint_change_x_noise_floor":{"chip":{"10":0.0,"5":0.47,"3":0.96,"2":1.24,"1":2.9},"wipe":{"10":0.0,"5":0.39,"3":0.77,"2":1.19,"1":2.87}},
+ "joint_noise_floor":{"chip":0.0319,"wipe":0.0413},
+ "call_ms":{"chip":{"1":71.83,"2":90.64,"3":109.36,"5":147.09,"10":241.72},"wipe":{"1":72.3,"2":91.39,"3":110.2,"5":148.41,"10":243.41}},
+ "pipeline_parity_max_abs_diff":0.0,
+ "reading":"Smallest step count with change under the noise floor on both tasks: 3 (about 55% faster per call). Diagnostic only: open loop, no closed-loop or task-success test."}
