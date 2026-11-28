@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | running A-006 (confirmatory) |
-| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | running A-006 (confirmatory) |
+| A routines vs memory | stop | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
+| B contact evidence | stop | 2026-11-28 | GLM: B-001 contradicts. Kimi: A-005 B rule contradicts (fewer false claims in 1 of 4 sessions) | - |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
@@ -310,6 +310,11 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 13:30 UTC: **A-006 done (confirmatory)** ([results/a006/](results/a006/)): contradicts. d = A1s - notes mean
+  = 0.5, -2, 1, 1, -1, -0.5 (mean -0.17, signed-rank p 0.64); held-out 10/30 vs 15/30 and 7/30. The A-005 lead was
+  arm variance: two identical notes arms differed by 15 vs 7. Routines ran in all 6 sessions. Billed $19.08. Two
+  read-out pods landed on hosts that could not mount the volume ("network volume must exist"), never started their
+  guard and were deleted within minutes; the third worked. All four tracks are now answered. list-pods empty.
 - 2026-11-28 11:15 UTC: **A-005 done** ([results/a005/](results/a005/)): pre-registered A inconclusive (practice-token
   arm spread 6-265%), B contradicts (B1 not fewer false claims in 3 of 4). Post hoc lead: A1s held-out success 14/20
   vs A0 7/20 and A0r 9/20; A1s held-out tokens lowest in 4 of 4. Billed $16.20. A-006 pre-registered to confirm it on
