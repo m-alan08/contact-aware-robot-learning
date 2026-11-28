@@ -18,6 +18,21 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-28, verified (VTAM code, `experiments/eval_xarm.py`): VTAM's real-robot loop is synchronous. Each call is
+  followed by 30 predicted actions at 30 Hz (`exec_step` 30), so touch is read about once per second. The script already
+  has a GelSight optical-flow force estimator. Touch reaction time, not call latency, is the open lever: a cache-and-refresh
+  design saves at most the 35 ms world-model pass, because VTAM's expensive part is the action expert.
+- 2026-11-28, verified (OmniVTA 2603.19201, arXiv HTML): the closest analog to VTAM. It is a visuo-tactile world model
+  plus a 60 Hz reflex controller that corrects the gap between predicted and observed touch. On an RTX 4090D the slow
+  policy takes 230 ms (480 ms with video generation) and the fast policy 3.5 ms. Code not released.
+- 2026-11-28, abstract or partial (fetched summaries): every GelSight-type fast loop found reads a low-dimensional marker
+  or flow summary, not raw images (RDP 2503.02881, VLA-Touch 2507.17294, OmniVTA). Force-only dual-rate designs report
+  large closed-loop gains (ForceWAM 2610.18852: 85-95% vs Fast-WAM 10-65%; FA-RDP 2607.28596: 81.7% vs 51.7%; ImplicitRDP
+  2512.10946). FA-RDP's switch from multi-step to one-step sampling is the only adaptive-compute design found, and it
+  switches on vision and proprioception, not touch.
+- 2026-11-28, open (none found, search not exhaustive): no paper re-calls the expensive model when touch changes, or
+  sets the number of denoising steps from touch. Both can be tried on VTAM: touch-triggered calls (open loop on
+  released episodes at equal call counts), and 10 steps off contact vs 3 in contact.
 - 2026-11-28, verified (VTAM paper, arXiv HTML): VTAM's own closed-loop ablations explain our open-loop picture.
   Table 5: the frozen-VAE-touch-to-expert arm scores 0% on chip, wipe and Hanoi. Its config is
   `ablation_tactile_vae_to_expert.yaml`, which the released latefuse checkpoint plausibly matches (scripts/vtam/NOTES.md);
