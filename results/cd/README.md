@@ -31,3 +31,6 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
   wipe 2.51x the noise floor) and is carried mainly by the late world-model layers 19-27 (share of the all-layers effect
   0.78 and 0.80; above every random 9-layer group on both tasks). Cross-view blocks: localized on chip, not on wipe.
   Early layers: 0.04 and 0.29 share. Open loop; 3 episodes per task.
+- C-003 (exploratory, `c3_probes.json`): ridge probes, 0.9 s ahead. On chip, late touch rows predict the GelSight
+  change far better than the state (R2 gain +0.99 future-touch, +1.14 current-touch, +0.60 camera); future-touch adds
+  nothing over current-touch. Peel's state baseline fails across episodes, so peel is not interpretable. n 40.
