@@ -71,6 +71,38 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 `/workspace/ForceHarness/.env` (never commit it; the pod's own `RUNPOD_API_KEY` gets 403 on public endpoints), and run
 `cd /workspace/car/scripts/forceharness && MUJOCO_GL=osmesa /workspace/venv/bin/python session.py --config ../../configs/a001.yaml --cond A0 --block calib --session 0 --out /workspace/runs/a001`.
 
+## A-001 pre-registration (2026-11-27, before any pilot session)
+
+- **Claim tested:** with the same model, observations, primitives and budgets, letting the agent define routines that
+  the harness runs (A1) lowers practice-phase acquisition cost versus notes memory alone (A0), without lowering
+  held-out success.
+- **Unit:** a session (5 practice attempts with feedback and review, then 5 frozen held-out attempts). A0 and A1 share
+  seeds within a session. Sessions 0-2 use seeds 9100-9129 (none used in development).
+- **Primary (reported together):** (1) held-out successes out of 5; (2) practice-phase cost: input tokens, output
+  tokens, model calls, executed primitives, wall time (reset and sim time reported separately).
+  Secondary: practice successes, routine definitions and rejected definitions, routine runs and their statuses,
+  held-out cost, false success claims.
+- **Calibration (exploratory, dev seeds 9000-9002, A0 single attempts):** 1/3 success; $0.015-0.044, 10-12 model
+  calls, 65-256 s wall per attempt. Per-attempt cost varies about 3x, so 3 sessions can only show large effects.
+- **Smallest effect of interest:** 25% lower practice input tokens or executed primitives.
+- **Rules (descriptive pilot, n = 3 sessions, no significance test):** *supports* if A1 practice cost is lower by
+  at least 25% in at least 2 of 3 sessions and A1 held-out success is at most 1 episode below A0 in every session;
+  *contradicts* if A1 held-out success is 2 or more below A0 in 2 of 3 sessions, or A1 practice cost is not lower in
+  any session; otherwise *inconclusive*. *Mechanism check:* if A1 runs no routine in held-out attempts, A1 did not use
+  the capability and the comparison says nothing about it.
+- **Session 0 is the implementation check.** If it exposes a bug in the runner or routine tool, its results are
+  marked invalid, the bug is fixed with a test, and the pilot uses sessions 1-3 on new seeds (9130-9139).
+- **Budget:** $8 cap per session (enforced in `session.py`); expected about $0.5 per session.
+
+## Track B candidate gap (from calibration trace, not yet confirmed)
+
+Seed 9002: the agent called `search` (slide mode, normal_force 3 N) 3 cm above the block. The search arms when the
+normal force reaches 0.3 x normal_force = 0.9 N, which the protocol's 0.5 N per-tick force noise can cross in free
+air; it then descended 1.7 cm with no contact event and returned `dropped` / `dropped_in` ("insertion advance
+0.0171 m"). The true hole was 2.9 cm away. The agent added a stalled insert's 1.3 cm, concluded about 3 cm of
+insertion, and claimed success. The evidence (no contact events) was in the result, but the termination label
+contradicted it. To confirm against the A0 pilot traces before building anything.
+
 ## Open decisions for the team
 
 None yet.
