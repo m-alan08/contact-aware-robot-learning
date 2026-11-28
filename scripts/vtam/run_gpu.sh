@@ -1,12 +1,13 @@
 #!/bin/bash
 # GPU stages of C-001 / D-001 (pre-registered in WORKSPACE.md). Run on a 1-GPU pod with the network volume at /workspace,
-# after setup_volume.sh. Usage: run_gpu.sh smoke|G0|G1|G2|D2|C2|C4
+# after setup_volume.sh. Usage: run_gpu.sh smoke|G0|G1|G2|D2|C2|C4|C6
 #   G0  chip: profile, full and latefuse arms (5 windows, 3 warmup + 10 timed repeats, action steps 10 and 5)
 #   G1  chip: intervene, full and latefuse arms (40 windows from 5 episodes, 4 sampler seeds)
 #   G2  peel and wipe: G0 + G1 for each
 #   D2  chip and wipe, full arm: profile at 10, 5, 3, 2 and 1 action steps (D-002)
 #   C2  chip and wipe, full arm: current-touch rows swapped per layer group, validation episodes (C-002)
 #   C4  chip and wipe, full arm: current-touch vs same-size current-camera rows, all 8 episodes (C-004)
+#   C6  peel, full arm: the C4 run on peel (C-006)
 # Each run writes /workspace/out/<mode>_<task>_<arm>/ (skipped if it exists) and appends a line to
 # /workspace/out/gpu_ledger.csv: stage, run, start, end, seconds, exit code. Failed runs stay in the ledger.
 set -uo pipefail
@@ -57,6 +58,7 @@ case $1 in
   D2) for t in chip wipe; do run D2 $t full profile --n_windows 5 --low_steps 5 3 2 1 --warmup 3 --repeats 10; done ;;  # D-002
   C2) for t in chip wipe; do run C2 $t full localize --n_windows 24 --layer_seed 0 --n_random 6; done ;;  # C-002, validation episodes
   C4) for t in chip wipe; do run C4 $t full specific --n_windows 32; done ;;  # C-004, 4 windows in each of 8 episodes
-  *) echo "usage: run_gpu.sh smoke|G0|G1|G2|D2|C2|C4"; exit 2 ;;
+  C6) run C4 peel full specific --n_windows 32 ;;  # C-006: C-004 on peel
+  *) echo "usage: run_gpu.sh smoke|G0|G1|G2|D2|C2|C4|C6"; exit 2 ;;
 esac
 echo STAGE_DONE $1
