@@ -149,6 +149,16 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## C-003 (exploratory, 2026-11-28, before the run): probes on cached features
+
+Track C step 2 of the brief. Ridge probes ([probe.py](scripts/vtam/probe.py); 8 PCA components fit per training
+fold, alpha 1, leave-one-episode-out) from the cached pooled buffer rows of the C-001 full-arm runs (40 windows, 5
+episodes per task) to quantities 0.9 s ahead that the recorded data supports: gripper change, TCP height change and
+GelSight image change (a contact proxy, not slip). Baseline: the current 16-d state; each feature set adds one group
+of rows (future-touch, current-touch or future-camera) from early, mid or late layers. Reported as R2 gain over the
+state baseline. Exploratory: n = 40 and unsupervised PCA mean only dominant factors can be found, and predictability
+is not causal use (C-001/C-002 hold the causal tests). CPU pod (2 vCPU) on the volume, boot cap 25 min.
+
 ## Round 3 pre-registration (2026-11-28, before any run): C-002
 
 **Which layers carry VTAM's current-touch effect?** The one touch pathway that moved actions in C-001 is the
