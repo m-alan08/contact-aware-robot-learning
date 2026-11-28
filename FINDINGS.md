@@ -19,9 +19,9 @@ proposed work is tracked as GitHub issues using the experiment template.
 ## Literature and tooling
 
 - 2026-11-28, verified (VTAM paper, arXiv HTML): VTAM's own closed-loop ablations explain our open-loop picture.
-  Table 5: the frozen-VAE-touch-to-expert arm scores 0% on chip, wipe and Hanoi. That arm's config is
-  `ablation_tactile_vae_to_expert.yaml`, the released latefuse checkpoint, which in our open-loop test barely used touch
-  (0.09-0.14x). Removing the flow-force proxy target drops success from 90% to 10% (chip) and 95% to 10% (wipe). Fig. 8:
+  Table 5: the frozen-VAE-touch-to-expert arm scores 0% on chip, wipe and Hanoi. Its config is
+  `ablation_tactile_vae_to_expert.yaml`, which the released latefuse checkpoint plausibly matches (scripts/vtam/NOTES.md);
+  in our open-loop test that checkpoint barely used touch (0.09-0.14x). Removing the flow-force proxy target drops success from 90% to 10% (chip) and 95% to 10% (wipe). Fig. 8:
   the action expert's attention share on touch at layer 25 is 0.26 in contact vs 0.22 outside, and 0.21 vs 0.20
   without the proxy, below an even third across three views. So touch acting like one more camera is expected; the
   proxy loss is what keeps it in use. The paper also reports VTAM on eight UniVTAC tasks (configs unreleased).
@@ -31,7 +31,8 @@ proposed work is tracked as GitHub issues using the experiment template.
   larger and more consistent gains: an auxiliary force target, or a contact-gated attention bias (Dream-Tac 74.2 to 83.3).
   No tactile WAM found ablates difference images, markers vs image, tactile frame rate or tactile tokens per frame
   against success.
-- 2026-11-28, open: tactile tokens are 192 of VTAM's world-model input per call (48 per frame x 4 frames). Pooling them
+- 2026-11-28, open: the touch view is 288 of the world model's 864 tokens per call (6 frames x 48 patches: 4 memory,
+  2 predicted). Pooling them
   would save an estimated 3-8% (DexTacWAM's 3.67x token cut gave 1.29x speed), so this is a reliance test more than a
   speed lever.
 - 2026-11-28, verified: the UniVTAC simulator (Isaac Lab + TacEx, simulated GelSight Mini, ViTai GF225, Xense WS;
