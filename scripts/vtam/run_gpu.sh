@@ -1,6 +1,6 @@
 #!/bin/bash
 # GPU stages of C-001 / D-001 (pre-registered in WORKSPACE.md). Run on a 1-GPU pod with the network volume at /workspace,
-# after setup_volume.sh. Usage: run_gpu.sh G0|G1|G2
+# after setup_volume.sh. Usage: run_gpu.sh smoke|G0|G1|G2
 #   G0  chip: profile, full and latefuse arms (5 windows, 3 warmup + 10 timed repeats, action steps 10 and 5)
 #   G1  chip: intervene, full and latefuse arms (40 windows from 5 episodes, 4 sampler seeds)
 #   G2  peel and wipe: G0 + G1 for each
@@ -24,7 +24,7 @@ run() {  # stage task arm mode [pilot args]
   local yml=stage2_vtam.yaml
   [ $arm = latefuse ] && yml=ablation_tactile_vae_to_expert.yaml
   local ep=$(for e in ${EPS[$t]}; do printf "%s/data/%s/data/chunk-000/episode_%06d.parquet " $A $t $e; done)
-  local out=$W/out/${mode}_${t}_${arm}
+  local out=$W/out/$([ $st = smoke ] && echo smoke_)${mode}_${t}_${arm}
   [ -d $out ] && { echo "skip $out (exists)"; return; }
   local t0=$(date +%s)
   $PY $P $mode --arm $arm --config $W/VTAM/configs/real_world/${CFG[$t]}/$yml \
@@ -41,9 +41,10 @@ stage() {  # stage task
 }
 
 case $1 in
+  smoke) run smoke chip full intervene --n_windows 5 ;;  # every intervene/feature code path on the real weights, before G1
   G0) for arm in full latefuse; do run G0 chip $arm profile --n_windows 5 --low_steps 5 --warmup 3 --repeats 10; done ;;
   G1) for arm in full latefuse; do run G1 chip $arm intervene --n_windows 40; done ;;
   G2) stage G2 peel; stage G2 wipe ;;
-  *) echo "usage: run_gpu.sh G0|G1|G2"; exit 2 ;;
+  *) echo "usage: run_gpu.sh smoke|G0|G1|G2"; exit 2 ;;
 esac
 echo STAGE_DONE $1
