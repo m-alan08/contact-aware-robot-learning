@@ -8,10 +8,10 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | done; revise | 2026-11-28 | rarely adopted; peg-25mm 'supports' likely A0 variance; next: success_if after last step, 4+ sessions | - |
+| A routines vs memory | done; stop with this model | 2026-11-28 | A-003 contradicts: routines cost more; no-treatment arm spread up to 90% | - |
 | B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
 | C VTAM interpretability | done | 2026-11-28 | future-touch rows never beat a same-size camera swap; gripper never responds; current touch matters (chip, wipe) | - |
-| D VTAM efficiency | done | 2026-11-28 | small on all 3 tasks; action expert is ~78% of a call; 5 steps ~39% faster | - |
+| D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
 ## Where things are
 
@@ -224,6 +224,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 07:05 UTC: **A-003 done: contradicts** ([results/a003/](results/a003/)). Routines (success judged after the last
+  step) were built (17) but A1s used more practice tokens than A0 in 3 of 4 sessions and more held-out tokens in 3 of 4;
+  the no-treatment replicate A0r differed from A0 by 2-90%, so round 1's peg-25mm lead was arm variance. All pods
+  terminated themselves; list-pods empty. Total RunPod spend $23.93; GPU about 1.3 h of 2.
 - 2026-11-28 05:40 UTC: **D-002 done** ([results/cd/d2_steps.json](results/cd/d2_steps.json)): 3 action steps is the smallest
   count within the sampler noise floor on chip and wipe (0.96x, 0.77x), at 109-110 ms per call vs 242 ms. The GPU pod
   terminated itself 5 min after creation (job guard on exit); total GPU about 1.3 h of 2. **A-003 running**: CPU pod
