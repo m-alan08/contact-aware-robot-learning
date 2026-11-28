@@ -20,7 +20,7 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $62.92 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $38.66) | prepaid balance $140.39 to $77.47; the 80 GB network volume (about $0.19/day) still holds the raw archives |
+| RunPod total | $86.50 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $62.24) | prepaid balance $140.39 to $53.89; the 80 GB network volume (about $0.19/day) still holds the raw archives |
 | GPU | about 1.8 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
 | CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
 | Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
@@ -85,7 +85,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | VTAM relies on touch more than on a camera view | Not supported (C-004). Swapping current-touch rows moves the joints 2-3x the noise floor, but swapping the same number of rows of one camera view moves them as much on chip and 2.5-3.7x more on wipe, in every contact phase. Late layers carry most of the effect for every view, not just touch |
 | Removing future-touch computation is a meaningful VTAM speed-up | Not supported: small on all three tasks |
 | Fewer action-denoising steps keep actions within noise | Suggestive only (diagnostic; no closed loop) |
-| Agent-built contact routines reduce acquisition cost or raise test success | Not supported. GLM-5.3 rarely built them and they cost more when it did (A-003). Kimi K3.1 Pro builds and runs them, but neither practice cost (A-005) nor held-out success (A-006, confirmatory) improved |
+| Agent-built contact routines reduce acquisition cost, raise test success or cut test-time tokens | Not supported. GLM-5.3 rarely built them and they cost more when it did (A-003). Kimi K3.1 Pro builds and runs them, but neither practice cost (A-005) nor held-out success (A-006, confirmatory) improved. On tasks Kimi already solves (A-007, A-008), routines cut held-out tokens in some sessions but missed the pre-registered bar (4 of 6, median 24%) |
 | A depth-below-surface line reduces false success claims | Not supported with GLM-5.3 (B-001) or Kimi K3.1 Pro (A-005: fewer in 1 of 4 sessions) |
 | Anything about real robots, closed-loop success, or physical shift (friction, compliance) | Not tested |
 
@@ -98,7 +98,7 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | C interpretability | Stop the touch-specific angle (open loop) | Neither predicted future touch (C-001) nor current touch (C-004) moves VTAM's actions more than a same-size camera swap. Only a closed-loop test with touch-dependent outcomes could still change this |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility, A-006 confirmatory)
+## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility, A-006 and A-008 confirmatory)
 
 | ID | Question | Result |
 |---|---|---|
@@ -118,6 +118,9 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | A-006 (confirmatory) | Do routines raise held-out success with Kimi? (6 fresh sessions; primary pre-registered from the A-005 lead) | Contradicts: d = A1s - notes mean = 0.5, -2, 1, 1, -1, -0.5 (mean -0.17, p 0.64). Held-out 10/30 vs 15/30 and 7/30. The two identical notes arms differed by 15 vs 7. [results/a006/](results/a006/) |
 
 | C-005 (data check) | Do the released peel episodes match the peel checkpoint's stats? | Mostly: 6% of values outside its q01-q99 vs about 2% for chip and wipe, under the mismatch threshold. Peel's large open-loop error stays unexplained. [results/cd/c5_provenance.json](results/cd/c5_provenance.json) |
+
+| A-007 (screen) | Routines on stack, wipe and door with Kimi (2 sessions per bucket) | No candidate: Kimi solves stack and wipe in every arm (ceiling); door near ceiling, no large effect. [results/a007/](results/a007/) |
+| A-008 (confirmatory, last A run) | On solved tasks, do routines cut held-out tokens? (stack, wipe; 6 fresh sessions) | Inconclusive: below both notes arms in 4 of 6 (rule 5), median saving 24% (rule 25%); two sessions saved tokens without running routines. [results/a008/](results/a008/) |
 
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.

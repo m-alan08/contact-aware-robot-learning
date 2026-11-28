@@ -8,7 +8,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop on success; A-008 tests test-time token cost | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
+| A routines vs memory | stop (A-008 inconclusive; last A run) | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
 | B contact evidence | stop | 2026-11-28 | GLM: B-001 contradicts. Kimi: A-005 B rule contradicts (fewer false claims in 1 of 4 sessions) | - |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
@@ -345,6 +345,9 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 17:25 UTC: **A-008 done (last Track A run)** ([results/a008/](results/a008/)): inconclusive. Routines'
+  held-out tokens below both notes arms in 4 of 6 sessions (rule 5), median saving 24% (rule 25%), success unchanged;
+  two wipe sessions saved tokens with no routine runs. Billed $10.42. Track A closed. Total spend $86.50; list-pods empty.
 - 2026-11-28 16:05 UTC: **A-007 done (screen)** ([results/a007/](results/a007/)): no candidate bucket. Kimi solves
   stack_gentle and wipe_hard in every arm (ceiling); door_latch near ceiling, no large effect. Post hoc lead: routines
   used the fewest held-out tokens in 5 of 6 sessions. Billed $13.16. A-008 pre-registered as the last Track A run.
