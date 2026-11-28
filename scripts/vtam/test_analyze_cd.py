@@ -133,3 +133,21 @@ def test_specific_known_answers(tmp_path):
     assert r["verdict"] == "present, not specific to tactile rows" and r["spec_by_view"]["cur_vis0"][0] > 0 > r["spec_by_view"]["cur_vis1"][1]
     r = specific_case(tmp_path, {"cur_tac_all": 0.002, "cur_tac_late": 0.001} | cam(0.001), "none")
     assert r["verdict"] in ("absent", "inconclusive")
+
+
+def test_provenance_known_answers(tmp_path):
+    """Values at the stats' median are never outside [q01, q99]; values beyond q99 always are."""
+    import json, os
+    import pandas as pd
+    from provenance import CFG, check
+    vtam = os.environ["VTAM_ROOT"]
+    st = json.load(open(os.path.join(vtam, "configs/real_world", CFG["chip"], "stats.json")))
+    q = {k: (np.array(st[f"task_chip_force_in_action{k}"]["q01"]), np.array(st[f"task_chip_force_in_action{k}"]["q99"]))
+         for k in ("_state_joint", "_joint")}
+    mid = lambda k, n: np.tile((q[k][0] + q[k][1])[:n] / 2, (20, 1))
+    for name, s, a in (("inside", mid("_state_joint", 16), mid("_joint", 7)), ("outside", np.tile(q["_state_joint"][1] + 1, (20, 1)), mid("_joint", 7))):
+        d = tmp_path / name / "chip" / "data/chunk-000"
+        d.mkdir(parents=True)
+        pd.DataFrame(dict(state=list(s), actions=list(a))).to_parquet(d / "episode_000000.parquet")
+        r = check(vtam, str(tmp_path / name), "chip")
+        assert r["action"]["outside_max"] == 0 and r["state"]["outside_max"] == (0 if name == "inside" else 1)
