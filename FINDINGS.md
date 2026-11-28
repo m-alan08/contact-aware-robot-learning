@@ -138,7 +138,8 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Research in progress
 
-Started 2026-11-28; all six threads returned and were checked the same day. Tracking issues: #4 (tactile WAM axes),
+Started 2026-11-28; all six threads returned and were checked the same day. Ranked report:
+[reports/Tactile WAM speed and sensing axes.md](reports/Tactile%20WAM%20speed%20and%20sensing%20axes.md). Tracking issues: #4 (tactile WAM axes),
 #5 (agent side). Proposals: #6-#13.
 Notes in `research_notes/Tactile WAM speed and sensing axes/`; the report will go in `reports/`.
 
