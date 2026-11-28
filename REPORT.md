@@ -69,8 +69,9 @@ median over 40 windows [episode-bootstrap 95% CI]. Joints unless noted.
 - No contact dependence: on chip the future-touch effect is 1.01x in high-contact windows and 0.96x in low.
 - The latefuse arm (touch skips the world model) barely uses touch: current-touch swaps move it 0.09-0.14x. It fits
   recorded joints better than the full arm on chip and wipe (paired difference about -0.0023 rad, CIs below 0).
-- Peel caution: open-loop joint error 0.20 rad (chip and wipe 0.0076-0.0078) and every swap stays below noise; the released
-  peel data may not be the checkpoint's training data.
+- Peel caution: open-loop joint error 0.20 rad (chip and wipe 0.0076-0.0078) and every swap stays below noise. C-005: the
+  released peel episodes mostly sit inside the checkpoint's normalization range (6% of values outside vs 2%), so the
+  cause is unknown; peel is excluded from claims.
 
 **D: where the time goes** (RTX 4090, batch 1, bf16). Full arm at 10 action steps: VAE 18 ms, world model 35 ms,
 action expert 189-206 ms, call 242-260 ms, peak 5.2 GB. Dropping future slots or the touch view saves about 9 ms
