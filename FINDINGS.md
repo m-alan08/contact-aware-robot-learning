@@ -32,9 +32,23 @@ proposed work is tracked as GitHub issues using the experiment template.
 - 2026-11-28, verified (VTAM config): VTAM samples flow time uniformly in training (`flow_weighting_scheme: none`).
   Open: Let It Be Simple (2606.05737, abstract) links uniform training and long chunks to weak one-step decoding, which
   may explain our 1-step drift (2.9x the noise floor). Untested on VTAM.
-- 2026-11-28, open (code read, not profiled): the action expert gets the cached world-model features as
-  `encoder_hidden_states` at every Euler step, so their key and value projections are likely recomputed each step.
-  Precomputing them once per call would be exact; estimated 4-9% at 10 steps.
+- 2026-11-28, verified (VTAM code): two exact savings are available.
+  - The attention processor recomputes `to_k` and `to_v` from `encoder_hidden_states` on every call
+    (`ltx_attention_processor.py` lines 639-640), so the action expert re-projects the cached 864-row world-model
+    features at each of its 10 Euler steps. Precomputing them once per call: estimated 10-30 ms eager, not profiled.
+  - The deploy loop's rolling buffer adds one new frame per view each call (`eval_xarm.py` lines 333-339), yet all 12
+    memory images are VAE-encoded every call. Caching the 9 repeats saves an estimated 9-13 of the VAE's 18 ms.
+- 2026-11-28, open (FLOP estimate, not profiled): an action step is about 115 GFLOP (1-2 ms of GPU work) but takes about
+  19 ms eager, so the action expert looks launch-bound. pi0.5 on a 4090 goes from about 19 to 2.3 ms per step with
+  compilation and CUDA graphs (2611.06710, fetched summary). The world-model pass looks compute-bound: it scales with
+  rows (35 ms at 864, 26 ms at 576). That is why token pruning, merging or resolution changes save at most about 9 ms
+  (4-7%) before compiling. Unexplained: the paper's 588 ms eager on an L40S vs our 242-260 ms on a 4090.
+- 2026-11-28, partial (fetched full text): Faster-WAM 2608.02365 has the action expert read every 4th world-model layer,
+  339 to 252 ms, with success 73.57% vs 69.78% dense. For VTAM this needs retraining; late layers 19-27 carry about 80%
+  of each view's effect, but on wipe early layers carry 0.29. Efficient-WAM 2606.10040 distills a 0.8B, 12-layer video
+  expert from Wan-2.2-5B with no success loss (98 ms per chunk on a 4090). No tactile WAM found varies layer skipping,
+  memory-frame count, resolution, quantization or world-model distillation. DexTacWAM merges 5 fingertip latents into 1
+  (1.29x); TacDyn-WAM pools tactile tokens to 10 per sensor. No paper prunes patches within a GelSight image.
 - 2026-11-28, abstract or partial: in tactile WAMs, only one-step shortcuts without step ablations (FBI, Agile-WAM) and
   step caching (Dream-Tac: 1109 to 619 ms, equal success on one task) were found. Consistency, MeanFlow or reflow
   distillation and real-time-chunking-style async execution were not found in any tactile WAM.
