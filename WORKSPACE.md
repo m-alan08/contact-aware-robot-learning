@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | running | 2026-11-28 | pilot sessions 1-3 (A0, A1) on the CPU pod; session 0: routines unused, amendment 1 | sessions |
-| B contact evidence | running | 2026-11-28 | B1 sessions 1-3 (surface-reference line), B0 = A0 arms | sessions |
+| A routines vs memory | A-001 done; A-002 running | 2026-11-28 | A-001 inconclusive: routines not adopted (1 definition, 0 held-out runs). A-002 buckets running | buckets |
+| B contact evidence | B-001 done; B-002 running | 2026-11-28 | B-001 contradicts: 5 false claims vs 3, held-out 1 lower per session. B-002 buckets running | buckets |
 | C VTAM interpretability | designing | 2026-11-27 | read VTAM inference path; write cache/intervention script; GPU smoke | - |
 | D VTAM efficiency | designing | 2026-11-27 | profiling script, same GPU session as C | C setup |
 
@@ -203,6 +203,12 @@ None yet.
 
 ## Log
 
+- 2026-11-28 03:25 UTC: **A-001 and B-001 done** ([results/a001/](results/a001/)). A-001 inconclusive and the mechanism
+  check failed: across 15 A1 reviews the agent defined one routine (a whole-task macro with the hole position hard-coded),
+  whose success_if held after its first step, so it stopped after 1 of 6 steps; no routine ran in held-out attempts.
+  A1 practice tokens were higher in 2 of 3 sessions. B-001 contradicts: B1 had 5 false claims vs 3 and one fewer
+  held-out success per session. G1 failed twice on real weights (float16 pooling overflow, then a device bug in the
+  feature cache); both fixed with tests; a 5-window GPU smoke now runs before G1.
 - 2026-11-28 03:15 UTC: **G0 done (chip, RTX 4090, 3 GPU-min).** Pilot matches VTAM's own pipeline exactly on the
   real weights (max abs difference 0.0 at 10 and 5 steps). Full arm, batch 1, bf16, 10 action steps: VAE 18 ms, world
   model 35 ms, action expert 189 ms, call 242 ms, peak 5.2 GB (fits a 16 GB GPU). Timing-only variants: dropping the
