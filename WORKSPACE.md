@@ -8,10 +8,10 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | A-001 done; A-002 running | 2026-11-28 | A-001 inconclusive: routines not adopted (1 definition, 0 held-out runs). A-002 buckets running | buckets |
-| B contact evidence | B-001 done; B-002 running | 2026-11-28 | B-001 contradicts: 5 false claims vs 3, held-out 1 lower per session. B-002 buckets running | buckets |
-| C VTAM interpretability | designing | 2026-11-27 | read VTAM inference path; write cache/intervention script; GPU smoke | - |
-| D VTAM efficiency | designing | 2026-11-27 | profiling script, same GPU session as C | C setup |
+| A routines vs memory | A-001 done; A-002 4 of 5 buckets | 2026-11-28 | rarely adopted; peg-25mm 'supports' is likely A0 variance (see red-team); door latch running | door latch |
+| B contact evidence | B-001 done; B-002 4 of 5 buckets | 2026-11-28 | B-001 contradicts; buckets inconclusive or ceiling; peg-25mm 'supports' likely A0 variance | door latch |
+| C VTAM interpretability | chip done; peel, wipe running (G2) | 2026-11-28 | chip: future-touch rows at noise level (joints 0.97x, gripper 0.58x); current touch 2.5x | G2 |
+| D VTAM efficiency | chip done; peel, wipe running (G2) | 2026-11-28 | chip: 'small' (latefuse 2.3% slower); action expert 78% of a call | G2 |
 
 ## Where things are
 
@@ -203,6 +203,13 @@ None yet.
 
 ## Log
 
+- 2026-11-28 03:45 UTC: **C/D chip done (G1)** ([results/cd/](results/cd/)): future-touch donor swap 0.97x the sampler
+  noise floor for joints [0.66, 1.63] (inconclusive) and 0.58x for the gripper (absent); size-matched future-camera swap
+  1.98x; current touch 2.5x. Latefuse arm ignores touch (0.10x) and is 2.3% slower (D: small). **A/B-002**: 4 of 5
+  buckets done ([results/a002/](results/a002/)); peg-25mm gives "supports" for A and B but B1 (no routines) was cheaper
+  than A1 and A1 ran no routine in session 1, so A0 variance is the likely cause; wipe: A1 spent 4x tokens building 7
+  routines it never used in test. door_latch B1 s0 crashed (write_notes without text, fixed in 53a23a4 with a test) and
+  is rerunning on the same seeds; the crashed run is kept as `crashed_B1_s0_keyerror`.
 - 2026-11-28 03:31 UTC: B-001 post hoc #1 ([b001_posthoc_line_use.json](results/a001/b001_posthoc_line_use.json)): the line
   was in every B1 result, the agent's reasoning mentioned it in 9 of 30 attempts, and in 10 attempts it released and
   claimed success while the line said the peg was not in (5 of those failed). A lead for a stronger model, not a result.
