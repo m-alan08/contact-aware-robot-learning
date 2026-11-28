@@ -1,0 +1,10 @@
+# A-008 (confirmatory, last Track A run): on tasks Kimi K3.1 Pro already solves, do routines cut held-out tokens?
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [stack_gentle, wipe_hard]
+sessions:
+  - {practice: [9300, 9301, 9302, 9303, 9304], heldout: [9305, 9306, 9307, 9308, 9309]}
+  - {practice: [9310, 9311, 9312, 9313, 9314], heldout: [9315, 9316, 9317, 9318, 9319]}
+  - {practice: [9320, 9321, 9322, 9323, 9324], heldout: [9325, 9326, 9327, 9328, 9329]}
