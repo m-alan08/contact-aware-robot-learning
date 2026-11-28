@@ -203,7 +203,7 @@ def observe(c, W, seed):  # one WM pass per window -> CPU buffers, late tokens, 
     pool = [pool_buffer(b, c.F, c.h) for b in bufs]  # [28, v, 6, 2048]
     lpool = [reduce(z.float(), "v (m h w) c -> v m c", "mean", m=c.M, h=c.h) for z in lats]  # [3, 4, 128]
     assert all(torch.isfinite(p).all() for p in pool)
-    return bufs, lats, lates, hists, dict(buf_pool=torch.stack(pool).numpy(), lat_pool=torch.stack(lpool).numpy())
+    return bufs, lats, lates, hists, dict(buf_pool=torch.stack(pool).cpu().numpy(), lat_pool=torch.stack(lpool).cpu().numpy())
 
 
 def conditions(c, i, W, bufs, mean, lates, buf2):
