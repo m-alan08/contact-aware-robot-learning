@@ -1,0 +1,62 @@
+{
+ "experiment": "A-008 (confirmatory, last Track A run)",
+ "source": "analyze_a008.py (sha256 987716a6d88e935d..., matches the pre-registration) run inside the guarded job on CPU pod 4mx1hoxpt953x7 (56 min, terminated itself); read-out pod hy04p8r62ud151 (deleted)",
+ "billed_usd": 10.42,
+ "verdict": "inconclusive",
+ "n_sessions": 6,
+ "below_both": 4,
+ "saving_median": 0.2352,
+ "saving": [
+  -0.157,
+  0.696,
+  0.286,
+  0.185,
+  0.167,
+  0.457
+ ],
+ "success_guard": true,
+ "heldout_success": {
+  "A0": [
+   5,
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "A0r": [
+   4,
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "A1s": [
+   4,
+   5,
+   5,
+   5,
+   5,
+   5
+  ]
+ },
+ "sessions": [
+  "stack_gentle:0",
+  "stack_gentle:1",
+  "stack_gentle:2",
+  "wipe_hard:0",
+  "wipe_hard:1",
+  "wipe_hard:2"
+ ],
+ "heldout_routine_runs_A1s": [
+  5,
+  5,
+  5,
+  5,
+  0,
+  0
+ ],
+ "mechanism_check": "In wipe_hard sessions 1 and 2, A1s ran no routines in held-out attempts yet used 17% and 46% fewer held-out tokens, so savings cannot be attributed to running routines.",
+ "reading": "Routines tend to cut held-out tokens on solved tasks (saving positive in 5 of 6 sessions, median 24%) but miss the pre-registered bar (below both notes arms in 5+ of 6, median 25%), and part of the saving appears without any routine runs. Not shown."
+}
