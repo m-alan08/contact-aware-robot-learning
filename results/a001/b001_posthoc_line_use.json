@@ -1,0 +1,11 @@
+{
+ "label": "post hoc #1 for B-001 (not a pre-registered test); 28 mm cut chosen from the replay check (inserted pegs read 30-31 mm)",
+ "n_attempts": 30,
+ "line_shown_every_attempt": true,
+ "reasoning_mentions_line": 9,
+ "at_release": {
+  "line_ge_28mm": {"claimed_succeeded": 14, "claimed_failed": 0, "not_claimed": 0},
+  "line_lt_28mm_or_none": {"claimed_succeeded": 5, "claimed_failed": 5, "not_claimed": 6}
+ },
+ "reading": "The agent released and claimed success in 10 attempts while the line said the peg was not in; the information was shown but mostly not used by GLM-5.3."
+}

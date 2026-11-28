@@ -203,6 +203,10 @@ None yet.
 
 ## Log
 
+- 2026-11-28 03:31 UTC: B-001 post hoc #1 ([b001_posthoc_line_use.json](results/a001/b001_posthoc_line_use.json)): the line
+  was in every B1 result, the agent's reasoning mentioned it in 9 of 30 attempts, and in 10 attempts it released and
+  claimed success while the line said the peg was not in (5 of those failed). A lead for a stronger model, not a result.
+  Raw A-001/B-001 runs archived on volume 59wzjepkqi: `archive/a001_runs.tgz` (sha256 da64930d...); pilot pod terminated.
 - 2026-11-28 03:25 UTC: **A-001 and B-001 done** ([results/a001/](results/a001/)). A-001 inconclusive and the mechanism
   check failed: across 15 A1 reviews the agent defined one routine (a whole-task macro with the hole position hard-coded),
   whose success_if held after its first step, so it stopped after 1 of 6 steps; no routine ran in held-out attempts.
