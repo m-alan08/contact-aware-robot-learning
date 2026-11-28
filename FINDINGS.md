@@ -42,7 +42,8 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Research in progress
 
-Started 2026-11-28. Notes in `research_notes/Tactile WAM speed and sensing axes/`; the report will go in `reports/`.
+Started 2026-11-28. Tracking issues: #4 (tactile WAM axes), #5 (agent side), #6 (closed-loop VTAM in UniVTAC).
+Notes in `research_notes/Tactile WAM speed and sensing axes/`; the report will go in `reports/`.
 
 | Thread | Question |
 |---|---|
