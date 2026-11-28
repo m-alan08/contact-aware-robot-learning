@@ -23,6 +23,8 @@ from models.ltx_models.transformer_ltx_multiview import LTXVideoTransformer3DMod
 from models.pipeline.custom_pipeline import CustomPipeline  # noqa: E402
 from utils.data_utils import gen_noise_from_condition_frame_latent, get_text_conditions  # noqa: E402
 
+from groups import layer_groups  # noqa: E402
+
 FPS = 30  # CustomPipeline.infer frame_rate default (custom_pipeline.py:575); no caller overrides it
 
 
@@ -178,6 +180,28 @@ def put(buf, src, g):  # copy one row group of src into a clone of buf
     return out
 
 
+def put_layers(buf, src, g, layers):  # copy one row group of src into a clone of buf, only in the given layers
+    v, t = g
+    out, ix = buf.clone(), torch.tensor(layers, device=buf.device)
+    out[ix, v, t] = src[ix, v, t]
+    return out
+
+
+def localize(c, a, W, bufs, hists):  # C-002: donor current-touch rows in a subset of layers only
+    assert not c.n_late, "localize needs the full arm (current-touch rows in the world-model buffer)"
+    groups = layer_groups(len(bufs[0]), a.layer_seed, a.n_random)
+    n = c.cfg["num_inference_step"]
+    out = []
+    for i in range(len(W)):
+        nat, don = bufs[i].to(c.dev), bufs[W[i]["donor"]].to(c.dev)
+        B = [nat] + [put_layers(nat, don, c.groups["cur_tac"], ls) for ls in groups.values()]
+        out.append([[act(c, b, hists[i], None, n, s, None).cpu().numpy() for s in a.seeds] for b in B])
+        print(f"window {i + 1}/{len(W)} ep {W[i]['ep']} t {W[i]['t']}", flush=True)
+    np.savez(os.path.join(a.out, "localize.npz"), norm=np.array(out, np.float32), conds=["native", *groups],
+             groups=json.dumps(groups), seeds=a.seeds, steps=n)  # norm: [N, conds, K, 54, 26]
+    return list(groups)
+
+
 def pipeline_action(c, pipe, x, hist, n, seed):  # upstream reference call (full arm only; no late-fuse argument)
     out = pipe.infer(image=x, prompt_embeds=c.txt, prompt_attention_mask=c.mask, num_inference_steps=n,
                      guidance_scale=1.0, height=c.H, width=c.W, n_view=c.Vw, return_action=True, return_video=False,
@@ -315,6 +339,8 @@ def run(a):
             np.savez(os.path.join(a.out, "feats.npz"), **feats)
             if a.mode == "intervene":
                 meta["conds"] = intervene(c, a, W, bufs, lats, lates, hists)
+            if a.mode == "localize":
+                meta["groups"] = localize(c, a, W, bufs, hists)
     dump(meta, os.path.join(a.out, "meta.json"))
 
 
@@ -348,6 +374,9 @@ def main(argv):
     pr.add_argument("--repeats", required=True, type=int)
     sub.add_parser("features", parents=[base])
     sub.add_parser("intervene", parents=[base])
+    lo = sub.add_parser("localize", parents=[base])
+    lo.add_argument("--layer_seed", required=True, type=int)
+    lo.add_argument("--n_random", required=True, type=int)
     a = p.parse_args(argv)
     a.argv = argv
     if a.mode == "embed":

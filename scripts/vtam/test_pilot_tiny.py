@@ -170,3 +170,22 @@ def test_pooled_features_survive_large_activations():
     b = torch.full((28, 3, 288, 8), 1e5, dtype=torch.bfloat16)          # [L, v, (f h w), d] with a massive activation
     p = pilot.pool_buffer(b, F=6, h=6)
     assert p.dtype == torch.float32 and torch.isfinite(p).all() and p.shape == (28, 3, 6, 8)
+
+
+def test_layer_groups_and_put_layers():
+    g = pilot.layer_groups(28, 0, 6)                                          # re-exported from groups.py
+    assert g["cross_view"] == list(range(0, 28, 3)) and len(g["within_view"]) == 18 and sorted(g["early"] + g["mid"] + g["late"]) == list(range(28))
+    assert {k for k in g if k.startswith("random")} == {f"random{n}_{j}" for n in (9, 10, 18) for j in range(6)}
+    assert g == pilot.layer_groups(28, 0, 6)                                  # fixed seed: same random groups
+    buf, src = torch.zeros(5, 3, 8, 4), torch.ones(5, 3, 8, 4)
+    out = pilot.put_layers(buf, src, (slice(2, 3), slice(0, 4)), [1, 3])
+    assert out[[1, 3]][:, 2, :4].eq(1).all() and out.sum() == 2 * 4 * 4 and buf.eq(0).all()
+
+
+def test_localize_full(assets):
+    out = os.path.join(assets["tmp"], "loc")
+    pilot.main(argv(assets, "localize", "full", out) + ["--layer_seed", "0", "--n_random", "2"])
+    z = np.load(os.path.join(out, "localize.npz"))
+    conds, norm = list(z["conds"]), z["norm"]                                 # [N, conds, K, 54, 26]
+    assert conds[:7] == ["native", "all", "cross_view", "within_view", "early", "mid", "late"] and norm.shape[:3] == (N_WIN, len(conds), 2)
+    assert np.isfinite(norm).all() and not np.array_equal(norm[:, conds.index("all")], norm[:, 0])   # the swap is live
