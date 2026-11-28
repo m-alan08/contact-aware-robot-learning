@@ -20,8 +20,8 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $17.91 | prepaid balance $140.39 to $122.47; the 80 GB network volume (about $0.19/day) still holds the raw archives |
-| GPU | about 1.2 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
+| RunPod total | $23.93 (round 1 $17.91, round 2 $6.02) | prepaid balance $140.39 to $116.45; the 80 GB network volume (about $0.19/day) still holds the raw archives |
+| GPU | about 1.3 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
 | CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
 | Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
 | Failed or invalid runs | A-001 session 0 (routine tool unused, amendment 1); door latch B1 session 0 crashed on a runner bug (kept as `crashed_B1_s0_keyerror`, rerun on the same seeds) | |
@@ -93,16 +93,26 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | Track | Decision | Why |
 |---|---|---|
-| A routines | Revise | The capability is rarely used and once misused; test with one interface change (success checked after the last step) and 4+ sessions on the 25 mm bucket |
+| A routines | Stop with this model | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance |
 | B contact evidence | Stop with this model | No effect on the pilot; the line was ignored; revisit only with a stronger model |
 | C interpretability | Revise | Future-touch rows are not used beyond camera rows; the current-touch pathway is the live one; localization gate not met |
-| D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates, so step count is the lever, which is a known one |
+| D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
+
+## Round 2 (after the report above, same rules)
+
+| ID | Question | Result |
+|---|---|---|
+| A-003 | Do routines cut cost once the success-check misuse is removed, beyond arm-to-arm variance? (peg 25 mm, 4 sessions, A0 / A0r replicate / A1s) | **Contradicts.** A1s practice tokens vs A0: -85%, -115%, -111%, +17% saving; held-out success 0 or 1 lower; 17 routines defined, used in test in 2 sessions. A0r vs A0 (no treatment) differs by 2-90%. [results/a003/](results/a003/) |
+| D-002 | How few action steps keep VTAM within sampler noise? (chip, wipe) | Joint change vs 10 steps, x noise floor: 5 steps 0.47 / 0.39, 3 steps 0.96 / 0.77, 2 steps 1.24 / 1.19, 1 step 2.90 / 2.87. 3 steps: 109-110 ms per call vs 242. Open loop. [results/cd/d2_steps.json](results/cd/d2_steps.json) |
+
+Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
+arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
 ## 6. Cheapest next experiments
 
-1. A, CPU + about $2 LLM: the 25 mm peg bucket with 4 more sessions and `success_if` checked after the last step only,
-   to separate a routine effect from arm variance.
-2. C, about 0.2 GPU-h: current-touch row swaps by layer group on chip and wipe (the effect that exists), on the 3
-   held-back validation episodes per task, against random layer-group controls.
-3. D, about 0.2 GPU-h: action-step sweep (2, 3, 5, 10) on the same windows, to find where actions leave the noise floor.
+1. C, about 0.2 GPU-h: localize the current-touch pathway (the effect that exists) by layer group on chip and wipe,
+   on the 3 held-back validation episodes per task, against random layer-group controls.
+2. D: test 3 action steps in closed loop; this needs a simulator VTAM runs in (UniVTAC configs are unreleased).
+3. A or B with a stronger agent model (needs an Anthropic or OpenAI key), with at least 2 replicate arms per
+   condition, since one-arm comparisons here varied by up to 90%.
 4. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
