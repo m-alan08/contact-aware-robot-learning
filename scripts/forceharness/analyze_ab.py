@@ -29,7 +29,7 @@ def depth_before_release(runs: Path) -> pd.DataFrame:
         reps, rec = json.loads((d / "reports.json").read_text()), json.loads((d / "record.json").read_text())
         rel = [i for i, r in enumerate(reps) if r["primitive"] == "release"]
         if rel and rel[-1] > 0:
-            rows.append(dict(cond=d.parents[2].name.split("_")[0], session=int(d.parents[2].name.split("sessions")[1]),
+            rows.append(dict(cond=d.parents[3].name.split("_")[0], session=int(d.parents[3].name.split("sessions")[1]),
                              seed=rec["seed"], depth_mm=reps[rel[-1] - 1]["truth"]["task"]["depth_mm"]))
     return pd.DataFrame(rows)
 

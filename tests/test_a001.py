@@ -207,3 +207,16 @@ def test_a_rule_bucket_known_answers():
     assert a_rule_bucket(_ps(base + [(s, "A1", 0, 2, 700, 30, 0, 0) for s in (0, 1)]))["verdict"] == "contradicts"
     st = sign_test([3, 1, 0, -1, 2])
     assert (st["favourable"], st["unfavourable"], st["ties"]) == (3, 1, 1) and 0 < st["p_two_sided"] <= 1
+
+
+def test_depth_before_release_reads_session_layout(tmp_path):
+    """Layout written by session.py: <cond>_sessions<s>/transcripts/<phase><k>/transcripts/<episode_id>/."""
+    import json as js
+    from analyze_ab import depth_before_release
+    d = tmp_path / "B1_sessions2" / "transcripts" / "heldout3" / "transcripts" / "ep"
+    d.mkdir(parents=True)
+    reps = [{"primitive": "insert", "truth": {"task": {"depth_mm": 9.5}}}, {"primitive": "release", "truth": {"task": {"depth_mm": 40.0}}}]
+    (d / "reports.json").write_text(js.dumps(reps))
+    (d / "record.json").write_text(js.dumps({"seed": 9123}))
+    df = depth_before_release(tmp_path)
+    assert df.to_dict("records") == [dict(cond="B1", session=2, seed=9123, depth_mm=9.5)]
