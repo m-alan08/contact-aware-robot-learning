@@ -92,7 +92,7 @@ def intervene_task(a, task, arm):
 
 
 def profile_task(a, task, arm):
-    d = os.path.join(a.out_root, f"profile_{task}_{arm}")
+    d = os.path.join(a.out_root, f"{a.prefix}profile_{task}_{arm}")
     P = json.load(open(os.path.join(d, "profile.json")))
     rows = pd.DataFrame(P["rows"])
     tab = rows.groupby(["variant", "steps"])[["vae_ms", "wm_ms", "act_ms", "total_ms", "peak_mb"]].median().round(2)
@@ -102,8 +102,10 @@ def profile_task(a, task, arm):
     pairs = list(itertools.combinations(range(full.shape[1]), 2))
     floor = np.median(np.stack([rms(full[:, i, :, J] - full[:, j, :, J]) for i, j in pairs], 1))
     change = np.median(rms(low[..., J] - full[..., J]))
+    by_steps = {int(n): float(np.median(rms(norm[:, k, :, :, J] - full[..., J]))) for k, n in enumerate(steps)}   # D-002
     return dict(task=task, arm=arm, table=tab.reset_index().to_dict("records"), pipeline=P["pipeline"], weights_mb=P["weights_mb"],
-                steps=steps, low_vs_default_joint_change=float(change), joint_noise_floor=float(floor))
+                steps=steps, low_vs_default_joint_change=float(change), joint_noise_floor=float(floor),
+                joint_change_by_steps=by_steps)
 
 
 def main():
@@ -112,13 +114,14 @@ def main():
     p.add_argument("--data_root", required=True)
     p.add_argument("--tasks", required=True, nargs="+")
     p.add_argument("--dest", required=True)
+    p.add_argument("--prefix", required=True, help="output-directory prefix of the stage: '' for G0-G2, 'd2_' for D-002")
     a = p.parse_args()
     os.makedirs(a.dest, exist_ok=True)
     out = dict(intervene=[], profile=[], paired_open_loop={})
     for t in a.tasks:
         arms = {}
         for arm in ("full", "latefuse"):
-            if os.path.exists(os.path.join(a.out_root, f"profile_{t}_{arm}", "profile.json")):
+            if os.path.exists(os.path.join(a.out_root, f"{a.prefix}profile_{t}_{arm}", "profile.json")):
                 out["profile"].append(profile_task(a, t, arm))
             if os.path.exists(os.path.join(a.out_root, f"intervene_{t}_{arm}", "actions.npz")):
                 arms[arm] = intervene_task(a, t, arm)
