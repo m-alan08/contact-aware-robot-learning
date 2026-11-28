@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | running A-005 |
-| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | running A-005 |
+| A routines vs memory | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | A-003 contradicts (GLM). A-004 (Kimi, 1 session per arm): routines built and run in held-out, held-out 0 vs A0 1 of 5 | running A-006 (confirmatory) |
+| B contact evidence | stop with GLM-5.3; Kimi round proposed | 2026-11-28 | B-001 contradicts; pooled 5 fewer / 0 more false claims (p 0.06). A-004 (Kimi): B1 held-out 3 of 5, cheapest arm | running A-006 (confirmatory) |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
@@ -148,6 +148,20 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 - **Budget:** $8 cap per session; expected about $0.4 per arm-session (about $12 in total) and about 3 h on a 32 vCPU
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
+
+## A-006 pre-registration (2026-11-28, before any run): confirmatory test of the A-005 lead
+
+**Claim at stake:** with Kimi K3.1 Pro, letting the agent build routines (A1s) raises held-out success on
+`peg_in_hole_hard_ood` above notes-only memory. A-005's post hoc lead: A1s held-out 14/20 vs A0 7/20 and A0r 9/20
+(4 of 4 sessions above the no-treatment mean); against it, A-004's single A1s session had 0/5. A-006: 6 new sessions
+(seeds 9220-9279, [configs/a006.yaml](configs/a006.yaml)), arms A0, A0r, A1s sharing seeds; B1 dropped (B
+contradicted in A-005). **Primary, per session:** d = A1s held-out successes (of 5) - mean(A0, A0r). Unit: session
+(memory carries across attempts). Smallest effect of interest: +1 success of 5. **Rule:** supports if mean d >= 1 and
+d > 0 in 5 or more of 6 sessions; contradicts if mean d <= 0; otherwise inconclusive. Exact one-sided signed-rank p
+reported. Secondary (descriptive): sessions where A1s held-out input tokens are below both no-treatment arms; sessions
+with held-out routine runs (if under 3, the mechanism was not exercised). Analysis:
+[analyze_a006.py](scripts/forceharness/analyze_a006.py), sha256 `7ceca358d1dc74f0...`. Budget: $8 logged cap per session; about
+$18 billed (A-005: about $1 per session); 8-vCPU CPU pod under `runpod_guard.sh`, two waves of 9, job cap 270 min.
 
 ## A-005 pre-registration (2026-11-28, before any run): A and B with Kimi K3.1 Pro, replicate arms
 
@@ -296,6 +310,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 11:15 UTC: **A-005 done** ([results/a005/](results/a005/)): pre-registered A inconclusive (practice-token
+  arm spread 6-265%), B contradicts (B1 not fewer false claims in 3 of 4). Post hoc lead: A1s held-out success 14/20
+  vs A0 7/20 and A0r 9/20; A1s held-out tokens lowest in 4 of 4. Billed $16.20. A-006 pre-registered to confirm it on
+  fresh seeds.
 - 2026-11-28 08:58 UTC: **A-004 done (feasibility)** ([results/a004/](results/a004/)): Kimi K3.1 Pro builds routines
   (8) and runs them in every held-out attempt (10 runs), which GLM-5.3 rarely did; held-out success A0 1, A1s 0, B1 3
   of 5; practice tokens A1s -51%, B1 -70% vs A0. One session per arm: no claim. The pre-registered guide is met, so
