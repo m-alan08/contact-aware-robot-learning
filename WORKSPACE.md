@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | A-001 done; A-002 4 of 5 buckets | 2026-11-28 | rarely adopted; peg-25mm 'supports' is likely A0 variance (see red-team); door latch running | door latch |
-| B contact evidence | B-001 done; B-002 4 of 5 buckets | 2026-11-28 | B-001 contradicts; buckets inconclusive or ceiling; peg-25mm 'supports' likely A0 variance | door latch |
+| A routines vs memory | done; revise | 2026-11-28 | rarely adopted; peg-25mm 'supports' likely A0 variance; next: success_if after last step, 4+ sessions | - |
+| B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
 | C VTAM interpretability | done | 2026-11-28 | future-touch rows never beat a same-size camera swap; gripper never responds; current touch matters (chip, wipe) | - |
 | D VTAM efficiency | done | 2026-11-28 | small on all 3 tasks; action expert is ~78% of a call; 5 steps ~39% faster | - |
 
@@ -23,7 +23,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 | Cloned repos and commit SHAs | [third_party.csv](third_party.csv) (clones live in `third_party/`, git-ignored) |
 | Earlier H1/H2 results | [prior_results/](prior_results/) |
 | Check-in page (private; ask Praneeth for access) | https://claude.ai/artifact/BsoRRYK8tFB6sC54tdQfJB |
-| Final write-up | `REPORT.md` (not written yet) |
+| Final write-up | [REPORT.md](REPORT.md) |
 
 Setup to reproduce the clones: `GIT_LFS_SKIP_SMUDGE=1 git clone <repo> third_party/<name>` then
 `git -C third_party/<name> checkout <commit>` from [third_party.csv](third_party.csv).
@@ -199,10 +199,16 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Open decisions for the team
 
-None yet.
+- Delete RunPod network volume 59wzjepkqi (raw archives, VTAM outputs, checkpoints; about $0.19/day)? It needs Praneeth's OK.
+- Which track to continue: see [REPORT.md](REPORT.md) section 5.
 
 ## Log
 
+- 2026-11-28 05:25 UTC: **All RunPod runs done; no pods running.** door_latch finished; the bucket pod archived its
+  runs and terminated itself. A/B-002 complete ([results/a002/](results/a002/)). The archive's sha256 did not match the
+  uploader's (gzip CRC and all session logs verify); cause found in the receiver (early replies broke curl's pipe, so
+  retries hid the 409s; concurrent writes were possible), fixed in `c6b2f39` with a test. Prep pod terminated. Spend
+  $17.91. Open: OK to delete network volume 59wzjepkqi (80 GB, about $0.19/day) once the archives are copied off.
 - 2026-11-28 04:25 UTC: **G2 done; GPU pod terminated itself** (podTerminate with the pod key, verified). About 1.2 GPU-h
   used of 2. C/D results for chip, peel and wipe in [results/cd/](results/cd/). Added a pod-side guard
   ([scripts/runpod_guard.sh](scripts/runpod_guard.sh)) and archive step ([scripts/archive_runs.sh](scripts/archive_runs.sh)):
