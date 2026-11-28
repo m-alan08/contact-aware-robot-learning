@@ -234,8 +234,15 @@ def main():
     ap.add_argument("--block", required=True, choices=["calib", "sessions"])
     ap.add_argument("--session", type=int, required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--task", help="bucket configs only: one of the config's tasks")
     args = ap.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text())
+    if "base" in cfg:                    # bucket config: protocol, model, prices and budget come from the base config
+        cfg = {**yaml.safe_load((Path(args.config).parent / cfg["base"]).read_text()), **cfg}
+    if ("tasks" in cfg) != (args.task is not None) or (args.task is not None and args.task not in cfg["tasks"]):
+        raise SystemExit("--task is required for bucket configs (and only for them), and must be one of its tasks")
+    if args.task is not None:
+        cfg["task"] = args.task
     load_dotenv(Path(forceharness.__file__).resolve().parents[1] / ".env")
     sd = cfg[args.block][args.session]
     out = Path(args.out) / f"{args.cond}_{args.block}{args.session}"
