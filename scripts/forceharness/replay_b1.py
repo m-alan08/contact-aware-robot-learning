@@ -17,5 +17,6 @@ for run in sys.argv[1:]:
         rel = [i for i, r in enumerate(reps) if r.primitive == "release"]
         i = rel[-1] if rel else len(reps) - 1
         line = ev.surface_line(reps[:i + 1]) if reps else "no reports"
+        depth = reps[i - 1].truth["task"]["depth_mm"] if i > 0 else None     # ground truth just before release (evaluation only)
         print(f"{Path(run).name:14s} {d.parent.parent.name:9s} {rec['seed']} success={int(rec['success'])} "
-              f"claim={rec['claimed_success']} | at {'release' if rel else 'end'}: {line}")
+              f"claim={rec['claimed_success']} true_depth_before_release={depth} | {line}")

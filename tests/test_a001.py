@@ -149,12 +149,13 @@ def test_surface_line_cases():
     assert "8 mm below" in below and "this primitive" in below
     above = ev.surface_line([_rep("search", 0.892, [DOWN_EV]), _rep("move_to", 0.949), _rep("insert", 0.917)])
     assert "17 mm ABOVE" in above and "search, 2 primitives ago" in above
-    # time alignment: the most recent downward contact wins; side contacts and events without a position are ignored
-    later = (0.1, "contact_start", "reaction force mainly along +z (|F|=3.1 N)", [0, 0, 0.880])
-    side = (0.2, "contact_start", "reaction force mainly along -x (|F|=5 N)", [0, 0, 0.700])
+    # the highest downward contact is the reference (a later, lower contact such as a jam does not replace it); side
+    # contacts and events without a position are ignored; the reference records which primitive measured it
+    lower = (0.1, "contact_start", "reaction force mainly along +z (|F|=3.1 N)", [0, 0, 0.880])
+    side = (0.2, "contact_start", "reaction force mainly along -x (|F|=5 N)", [0, 0, 0.950])
     nopos = (0.3, "contact_start", "reaction force mainly along +z", None)
-    s = ev.surface_line([_rep("search", 0.89, [DOWN_EV]), _rep("insert", 0.87, [later, side, nopos])])
-    assert "tool z 0.880" in s and "10 mm below" in s
+    s = ev.surface_line([_rep("search", 0.89, [DOWN_EV]), _rep("insert", 0.87, [lower, side, nopos])])
+    assert "tool z 0.900" in s and "30 mm below" in s and "search, 1 primitive ago" in s
     assert len(above) < 140
 
 
