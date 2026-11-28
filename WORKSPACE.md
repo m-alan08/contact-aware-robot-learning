@@ -23,6 +23,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 | Cloned repos and commit SHAs | [third_party.csv](third_party.csv) (clones live in `third_party/`, git-ignored) |
 | Earlier H1/H2 results | [prior_results/](prior_results/) |
 | Check-in page (private; ask Praneeth for access) | https://claude.ai/artifact/BsoRRYK8tFB6sC54tdQfJB |
+| Findings summary (private; ask Praneeth for access) | https://claude.ai/artifact/6J62B3pSDrCRmLyp2Ztwyp |
 | Final write-up | [REPORT.md](REPORT.md) |
 
 Setup to reproduce the clones: `GIT_LFS_SKIP_SMUDGE=1 git clone <repo> third_party/<name>` then
