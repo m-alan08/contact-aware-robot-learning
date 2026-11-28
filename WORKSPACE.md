@@ -8,7 +8,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | stop on peg; screening other buckets (A-007) | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
+| A routines vs memory | stop on success; A-008 tests test-time token cost | 2026-11-28 | GLM: A-003 contradicts. Kimi: A-005 held-out lead did not replicate (A-006 contradicts: 10/30 vs 15/30 and 7/30) | - |
 | B contact evidence | stop | 2026-11-28 | GLM: B-001 contradicts. Kimi: A-005 B rule contradicts (fewer false claims in 1 of 4 sessions) | - |
 | C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
@@ -148,6 +148,19 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 - **Budget:** $8 cap per session; expected about $0.4 per arm-session (about $12 in total) and about 3 h on a 32 vCPU
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
+
+## A-008 pre-registration (2026-11-28, before any run): last Track A run
+
+**Claim at stake:** on tasks Kimi K3.1 Pro already solves, letting it build routines cuts the input tokens it spends
+on held-out attempts, without costing successes. Leads: A1s held-out tokens were below both notes arms in 4 of 4
+sessions (A-005, peg) and 5 of 6 (A-007, post hoc); against: 1 of 6 in A-006 (peg, not solved reliably). A-008: 3
+fresh sessions each on `stack_gentle` and `wipe_hard` (seeds 9300-9329, [configs/a008.yaml](configs/a008.yaml)), arms
+A0, A0r, A1s sharing seeds. **Primary, per session (6, pooled):** A1s held-out input tokens below both notes arms, and
+saving = 1 - A1s / mean(A0, A0r). **Rule:** supports if below both in 5 or more of 6 sessions, median saving at least
+25%, and A1s held-out success never 2+ below the notes mean; contradicts if below both in 2 or fewer; otherwise
+inconclusive. Analysis: [analyze_a008.py](scripts/forceharness/analyze_a008.py), sha256 `987716a6d88e935d...`. Budget: $8 logged
+cap per session, about $13 billed; 8-vCPU CPU pod under `runpod_guard.sh`, analysis inside the guarded job. Whatever
+the result, no further Track A runs without the user's direction.
 
 ## A-007 pre-registration (2026-11-28, before any run): screen routines on the other task buckets
 
@@ -332,6 +345,9 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 16:05 UTC: **A-007 done (screen)** ([results/a007/](results/a007/)): no candidate bucket. Kimi solves
+  stack_gentle and wipe_hard in every arm (ceiling); door_latch near ceiling, no large effect. Post hoc lead: routines
+  used the fewest held-out tokens in 5 of 6 sessions. Billed $13.16. A-008 pre-registered as the last Track A run.
 - 2026-11-28 13:35 UTC: **C-005 done** ([results/cd/c5_provenance.json](results/cd/c5_provenance.json)): peel's released
   episodes are outside its checkpoint's q01-q99 in 6% of values vs about 2% for chip and wipe: not a mismatch by the
   rule, so normalization does not explain peel's 26x open-loop error. CPU pod deleted; list-pods empty.
