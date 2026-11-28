@@ -111,6 +111,30 @@ def localize_task(a, task):
     return res
 
 
+def specific_task(a, task):
+    """C-004: current-touch rows vs each RGB view's current rows (same size), all layers and late layers."""
+    d = os.path.join(a.out_root, f"c4_specific_{task}_full")
+    z, win = np.load(os.path.join(d, "specific.npz")), np.load(os.path.join(d, "windows.npz"))
+    norm, conds, ep = z["norm"], list(z["conds"]), win["ep"]
+    res = dict(task=task, n_windows=int(len(ep)), episodes=sorted(map(int, np.unique(ep))))
+    for name, dims in (("joints", J), ("gripper", G)):
+        E, floor = effects(norm, conds, dims)                                          # [N, C], [N]
+        e = {c: E[:, k] for k, c in enumerate(conds)}
+        assert (floor > 0).all() and all((e[f"{g}_all"] > 0).all() for g in ("cur_tac", "cur_vis0", "cur_vis1")), "zero denominator"
+        r = dict(floor_median=float(np.median(floor)),
+                 conds={c: dict(E_median=float(np.median(v)), ratio_median=float(np.median(v / floor)), ratio_ci=boot(ep, v / floor, np.median))
+                        for c, v in e.items() if c != "native"})
+        spec = e["cur_tac_all"] - np.maximum(e["cur_vis0_all"], e["cur_vis1_all"])    # touch minus the larger camera view
+        r |= dict(spec_median=float(np.median(spec)), spec_ci=boot(ep, spec, np.median), spec_floor_median=float(np.median(spec / floor)),
+                  spec_by_view={v: boot(ep, e["cur_tac_all"] - e[f"{v}_all"], np.median) for v in ("cur_vis0", "cur_vis1")},
+                  late_share={g: dict(median=float(np.median(e[f"{g}_late"] / e[f"{g}_all"])), ci=boot(ep, e[f"{g}_late"] / e[f"{g}_all"], np.median))
+                              for g in ("cur_tac", "cur_vis0", "cur_vis1")})
+        v = verdict(r["conds"]["cur_tac_all"]["ratio_ci"], r["spec_ci"])
+        r["verdict"] = "present, specific but under half the noise floor" if v == "present, position-specific" and r["spec_floor_median"] < 0.5 else v
+        res[name] = r
+    return res
+
+
 def profile_task(a, task, arm):
     d = os.path.join(a.out_root, f"{a.prefix}profile_{task}_{arm}")
     P = json.load(open(os.path.join(d, "profile.json")))
@@ -134,7 +158,7 @@ def main():
     p.add_argument("--data_root", required=True)
     p.add_argument("--tasks", required=True, nargs="+")
     p.add_argument("--dest", required=True)
-    p.add_argument("--prefix", required=True, help="output-directory prefix of the stage: '' for G0-G2, 'd2_' for D-002")
+    p.add_argument("--prefix", required=True, help="profile-directory prefix of the stage: '' for G0-G2, 'd2_' for D-002")
     a = p.parse_args()
     os.makedirs(a.dest, exist_ok=True)
     out = dict(intervene=[], profile=[], paired_open_loop={})
@@ -152,6 +176,7 @@ def main():
         for r in arms.values():
             r.pop("_err")
             out["intervene"].append(r)
+    out["specific"] = [specific_task(a, t) for t in a.tasks if os.path.exists(os.path.join(a.out_root, f"c4_specific_{t}_full", "specific.npz"))]
     out["localize"] = [localize_task(a, t) for t in a.tasks if os.path.exists(os.path.join(a.out_root, f"c2_localize_{t}_full", "localize.npz"))]
     full = {r["task"]: r for r in out["profile"] if r["arm"] == "full"}
     late = {r["task"]: r for r in out["profile"] if r["arm"] == "latefuse"}

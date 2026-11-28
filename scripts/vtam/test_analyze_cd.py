@@ -100,3 +100,36 @@ def test_probe_constant_training_column_does_not_explode():
     assert loeo_r2(X, y, ep, 4, 1.0) > 0.5
     X[:, 0] = np.where(ep == 4, 3.0, 1e-3 * r.normal(size=n))                  # small but non-trivial training spread
     assert loeo_r2(X, y, ep, 4, 1.0) > 0.5
+
+
+def specific_case(tmp_path, scale, task):
+    """Planted C-004 outputs: each swap adds scale[cond] x one direction shared by every condition in a window (so the
+    order of effects is fixed, not drawn), on top of the same per-seed noise as native."""
+    import types
+    from analyze_cd import specific_task
+    conds = ["native"] + [f"{g}_{k}" for g in ("cur_tac", "cur_vis0", "cur_vis1") for k in ("all", "late")]
+    r = np.random.default_rng(2)
+    n, k = 40, 4
+    base, eps, dirn = r.normal(size=(n, 1, 1, 54, 26)), 0.01 * r.normal(size=(n, 1, k, 54, 26)), r.normal(size=(n, 1, 1, 54, 26))
+    norm = np.concatenate([base + eps] + [base + eps + scale[c] * dirn for c in conds[1:]], 1)
+    d = tmp_path / f"c4_specific_{task}_full"
+    d.mkdir()
+    np.savez(d / "specific.npz", norm=norm.astype(np.float32), conds=conds)
+    np.savez(d / "windows.npz", ep=np.repeat(np.arange(8), 5))
+    return specific_task(types.SimpleNamespace(out_root=str(tmp_path)), task)["joints"]
+
+
+def test_specific_known_answers(tmp_path):
+    """Floor is about 0.035 here; a swap of scale s moves the 6 joints by about 2.45 s."""
+    cam = lambda s: {"cur_vis0_all": s, "cur_vis0_late": s / 2, "cur_vis1_all": s, "cur_vis1_late": s / 2}
+    r = specific_case(tmp_path, {"cur_tac_all": 0.05, "cur_tac_late": 0.04} | cam(0.005), "touch_only")
+    assert r["verdict"] == "present, position-specific" and abs(r["late_share"]["cur_tac"]["median"] - 0.8) < 0.02
+    assert abs(r["late_share"]["cur_vis0"]["median"] - 0.5) < 0.02
+    r = specific_case(tmp_path, {"cur_tac_all": 0.05, "cur_tac_late": 0.04} | cam(0.05), "equal")
+    assert r["verdict"] == "present, not specific to tactile rows"
+    r = specific_case(tmp_path, {"cur_tac_all": 0.05, "cur_tac_late": 0.04} | cam(0.045), "small_gap")
+    assert r["spec_ci"][0] > 0 and r["verdict"] == "present, specific but under half the noise floor"
+    r = specific_case(tmp_path, {"cur_tac_all": 0.05, "cur_tac_late": 0.04} | cam(0.005) | {"cur_vis1_all": 0.06}, "one_view_larger")
+    assert r["verdict"] == "present, not specific to tactile rows" and r["spec_by_view"]["cur_vis0"][0] > 0 > r["spec_by_view"]["cur_vis1"][1]
+    r = specific_case(tmp_path, {"cur_tac_all": 0.002, "cur_tac_late": 0.001} | cam(0.001), "none")
+    assert r["verdict"] in ("absent", "inconclusive")
