@@ -420,5 +420,94 @@
    }
   }
  ],
- "reading": "Not touch-specific on either task. Swapping the current GelSight rows moves the joints 3.05x (chip) and 2.17x (wipe) the noise floor, but swapping the same number of current rows of one camera view moves them 3.73x / 2.21x (chip) and 8.08x / 5.54x (wipe). Late layers carry most of the effect for every view (late share 0.65-0.86); touch is more late-concentrated than both cameras on wipe only. Gripper below the noise floor for every swap."
+ "reading": "Not touch-specific on either task. Swapping the current GelSight rows moves the joints 3.05x (chip) and 2.17x (wipe) the noise floor, but swapping the same number of current rows of one camera view moves them 3.73x / 2.21x (chip) and 8.08x / 5.54x (wipe). Late layers carry most of the effect for every view (late share 0.65-0.86); touch is more late-concentrated than both cameras on wipe only. Gripper below the noise floor for every swap.",
+ "post_hoc_2": {
+  "label": "post hoc (2 of 2; lead only)",
+  "what": "joint ratios (x floor) split at the median of the GelSight contact proxy (change vs the episode's first frame) and of native-donor proxy disagreement; spec in floor units with episode-bootstrap CI; script sha256 5693a9863cfbbc7c... (copy in /workspace/c4_posthoc2.py)",
+  "chip": {
+   "contact_high": {
+    "n": 16,
+    "cur_tac": 2.97,
+    "cur_vis0": 3.65,
+    "cur_vis1": 2.11,
+    "spec_ci": [
+     -1.69,
+     8.14
+    ]
+   },
+   "contact_low": {
+    "n": 16,
+    "cur_tac": 3.1,
+    "cur_vis0": 3.88,
+    "cur_vis1": 2.52,
+    "spec_ci": [
+     -2.12,
+     6.13
+    ]
+   },
+   "disagree_high": {
+    "n": 16,
+    "cur_tac": 3.99,
+    "cur_vis0": 5.13,
+    "cur_vis1": 2.07,
+    "spec_ci": [
+     -3.77,
+     8.14
+    ]
+   },
+   "disagree_low": {
+    "n": 16,
+    "cur_tac": 1.98,
+    "cur_vis0": 3.36,
+    "cur_vis1": 2.46,
+    "spec_ci": [
+     -1.47,
+     6.52
+    ]
+   }
+  },
+  "wipe": {
+   "contact_high": {
+    "n": 16,
+    "cur_tac": 2.08,
+    "cur_vis0": 8.33,
+    "cur_vis1": 5.41,
+    "spec_ci": [
+     -6.67,
+     -5.24
+    ]
+   },
+   "contact_low": {
+    "n": 16,
+    "cur_tac": 2.21,
+    "cur_vis0": 7.14,
+    "cur_vis1": 5.77,
+    "spec_ci": [
+     -6.96,
+     -4.21
+    ]
+   },
+   "disagree_high": {
+    "n": 16,
+    "cur_tac": 2.11,
+    "cur_vis0": 6.75,
+    "cur_vis1": 5.76,
+    "spec_ci": [
+     -6.92,
+     -3.56
+    ]
+   },
+   "disagree_low": {
+    "n": 16,
+    "cur_tac": 2.21,
+    "cur_vis0": 8.65,
+    "cur_vis1": 5.01,
+    "spec_ci": [
+     -6.6,
+     -6.09
+    ]
+   }
+  },
+  "reading": "No contact phase where touch beats the cameras. On chip the touch effect doubles when the donor's touch disagrees with the native (3.99 vs 1.98), but camera view 0 rises too (5.13 vs 3.36). On wipe touch stays near 2x in every split while the cameras stay at 5-9x."
+ }
 }
