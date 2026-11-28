@@ -1,0 +1,48 @@
+{
+ "experiment": "A-009 (screen)",
+ "source": "analyze_a007.py (sha256 b9bcfb8841048210..., matches the pre-registration) run inside the guarded job on CPU pod 6k4cyfmf3atqv2 (4 vCPU, terminated itself)",
+ "billed_usd": 2.2,
+ "note": "billed = balance change over the run, including the C-006 GPU pod and this CPU pod",
+ "weight_sort": {
+  "verdict": "uninformative (ceiling)",
+  "d": [
+   0.0,
+   0.0
+  ],
+  "heldout_success": {
+   "A0": [
+    5,
+    5
+   ],
+   "A0r": [
+    5,
+    5
+   ],
+   "A1s": [
+    5,
+    5
+   ]
+  },
+  "sessions_with_heldout_routine_runs": 1
+ },
+ "descriptive": {
+  "false_claims": "0 in every arm and session",
+  "practice_success": "5 of 5 in every arm and session",
+  "heldout_tokens_in": {
+   "A0": [
+    202479,
+    193194
+   ],
+   "A0r": [
+    181197,
+    177803
+   ],
+   "A1s": [
+    77715,
+    220112
+   ]
+  },
+  "routines": "A1s defined 4 and 5 routines; ran them in all 5 held-out attempts of session 0 and in none of session 1"
+ },
+ "reading": "Kimi K3.1 Pro solves weight sorting in every attempt of every arm, as predicted. Nothing to compare: the bucket is at ceiling with both agent models."
+}
