@@ -253,6 +253,12 @@ def profile(c, a, W):
                                      act_step_ms=[ev[k].elapsed_time(ev[k + 1]) for k in range(n)],
                                      act_ms=ev[0].elapsed_time(ev[n]), total_ms=e0.elapsed_time(ev[n]),
                                      peak_mb=torch.cuda.max_memory_allocated() / 2**20))
+    sa = []  # actions at every step setting for every profile window and seed (D-001: 10 vs 5 action steps)
+    for w in W:
+        lw, late = split(c, encode(c, pixels(c, w)))
+        buf, h = wm(c, lw, a.wm_seeds[0], c.F), history(c, w)
+        sa.append([[act(c, buf, h, late, n, s, None).cpu().numpy() for s in a.seeds] for n in steps])
+    np.savez(os.path.join(a.out, "steps_actions.npz"), norm=np.array(sa, np.float32), steps=steps, seeds=a.seeds)  # [W, S, K, 54, 26]
     ref = {}
     if not c.n_late:
         pipe = CustomPipeline(FlowMatchEulerDiscreteScheduler(), c.vae, None, None, c.m)

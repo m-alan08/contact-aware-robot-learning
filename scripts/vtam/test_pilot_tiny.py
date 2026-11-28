@@ -160,3 +160,5 @@ def test_profile_with_cpu_shim(assets, monkeypatch):
     assert {(r["variant"], r["steps"]) for r in P["rows"]} == {(v, n) for v in ["native", "no_future_slots", "no_tactile_view"] for n in [10, 5]}
     assert all(len(r["act_step_ms"]) == r["steps"] for r in P["rows"])
     assert all(v["max_abs_diff_vs_pilot"] == 0 for v in P["pipeline"].values())
+    S = np.load(os.path.join(out, "steps_actions.npz"))["norm"]   # [W, steps, K, 54, 26]
+    assert S.shape[:2] == (N_WIN, 2) and np.isfinite(S).all() and not np.array_equal(S[:, 0], S[:, 1])
