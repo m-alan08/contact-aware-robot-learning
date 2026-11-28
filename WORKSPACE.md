@@ -149,6 +149,26 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## Round 2 pre-registration (2026-11-28, before any run): A-003 and D-002
+
+**A-003: routines vs notes, with arm variance measured.** On `peg_in_hole_hard_ood` (the only bucket where routines
+were adopted), 4 new sessions (seeds 9130-9169), three arms per session sharing seeds: A0 (notes), A0r (an exact A0
+replicate: its spread from A0 is the no-treatment arm variance) and A1s (A1 with one change: `success_if` is judged once,
+after the last step; `fail_if` still after every step). Primary per session: practice input tokens and held-out
+successes; held-out input tokens reported too. *Supports* if A1s saves at least 25% of A0's practice tokens and more
+than the A0r-A0 spread in 3 or more of 4 sessions, held-out success is never 2+ below A0, and A1s ran a routine in
+held-out attempts in 2+ sessions. *Contradicts* if A1s is not cheaper in 3+ sessions or 2+ held-out below A0 in 2+
+sessions. Otherwise inconclusive. Analysis: [analyze_a003.py](scripts/forceharness/analyze_a003.py), sha256
+`d7f824d998667ee0...`. Budget: $8 cap per session (about $5 expected); one CPU pod in EU-RO-1 writing to the network
+volume, under `runpod_guard.sh`.
+
+**D-002: how few action steps keep VTAM within noise?** Chip and wipe, full arm, the 5 profile windows, 4 sampler
+seeds, action steps 10 (default), 5, 3, 2, 1. Metric: median RMS joint change against 10 steps (same seed) divided by
+the seed-pair noise floor at 10 steps, plus call time. Descriptive: the smallest step count with ratio under 1 on both
+tasks. A diagnostic, not a method claim (no closed loop). Analysis: `analyze_cd.py --prefix d2_` (sha256
+`408a77eaff4f0fe8...`). GPU: at most 0.3 GPU-h (0.8 left of the 2 GPU-h cap); boot time cap 40 min and a job guard
+(job exit, or 10 min GPU idle).
+
 ## C-001 / D-001 pre-registration: VTAM, open loop (2026-11-28, before any GPU run)
 
 - **Model and data:** frozen VTAM stage-2 checkpoints for three task buckets (chip pick-and-place, cucumber peeling,
