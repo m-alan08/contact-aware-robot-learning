@@ -1,6 +1,6 @@
 """A-001 analysis: per-session practice cost and held-out success, A1 minus A0, with the pre-registered rule.
 
-  python scripts/forceharness/analyze_a001.py --runs results/a001/runs --out results/a001
+  python scripts/forceharness/analyze_a001.py --runs results/a001/runs --out results/a001 --pilot 1 2 3
 """
 from __future__ import annotations
 
@@ -61,6 +61,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--pilot", type=int, nargs="+", required=True, help="sessions the decision uses (amendment 1: 1 2 3)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -68,7 +69,7 @@ def main():
     df.to_csv(out / "attempts.csv", index=False)
     ps = per_session(df)
     ps.to_csv(out / "per_session.csv", index=False)
-    d = decide(ps)
+    d = decide(ps[ps.session.isin(a.pilot)])
     (out / "decision.json").write_text(json.dumps(d, indent=1))
     print(ps.T.to_string())
     print(json.dumps(d, indent=1))

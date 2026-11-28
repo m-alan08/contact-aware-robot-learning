@@ -160,7 +160,8 @@ def review(ep: SessionEpisode, rec: Dict[str, Any], turns: int) -> Dict[str, Any
     tools = [dict(NOTES_SCHEMA, description=NOTES_SCHEMA["description"].format(n=ep.notes_max))]
     tools += [rt.DEFINE_SCHEMA] if s.cond == "A1" else []
     tools += [END_SCHEMA]
-    what = "notes" + (" and routines" if s.cond == "A1" else "")
+    what = "notes" + (" and routines (define_routine saves a sequence of steps that the harness then runs with one "
+                      "run_routine call)" if s.cond == "A1" else "")   # A-001 amendment 1 (after session 0)
     ep.messages.append({"role": "user", "parts": [{"type": "text", "text":
         f"Practice attempt {s.k + 1} of {s.n} is over (stopped: {rec['stop_reason']}). Task check: "
         f"{'PASSED' if rec['success'] else 'FAILED'}. Update your {what} for the next attempts, then call end_review."}]})

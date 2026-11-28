@@ -93,6 +93,13 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
 - **Session 0 is the implementation check.** If it exposes a bug in the runner or routine tool, its results are
   marked invalid, the bug is fixed with a test, and the pilot uses sessions 1-3 on new seeds (9130-9139).
 - **Budget:** $8 cap per session (enforced in `session.py`); expected about $0.5 per session.
+- **Amendment 1 (2026-11-28, after session 0, before sessions 1-3).** Session 0 ran without errors, but the A1 agent
+  defined no routine in 5 practice reviews; it wrote its whole working procedure into notes instead. The mechanism
+  check failed, so session 0 says nothing about routines. Change, A1 only: the review message now says what
+  define_routine does ("saves a sequence of steps that the harness then runs with one run_routine call"). Nothing else
+  changes. The pilot is sessions 1-3 (seeds 9110-9139); session 0 is reported separately as the implementation check.
+  If A1 still adopts no routine, that non-adoption is the result and Track A stops with this model. Analysis
+  `analyze_a001.py --pilot 1 2 3`, frozen at sha256 `5f11c0457aebe94d...` before sessions 1-3.
 
 ## Track B candidate gap (from calibration trace, not yet confirmed)
 
