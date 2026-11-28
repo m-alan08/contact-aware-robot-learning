@@ -1,0 +1,10 @@
+# A-007 (screen): do routines (A1s) give a large held-out gain with Kimi K3.1 Pro on the other A/B-002 buckets?
+# 2 sessions per bucket, arms A0, A0r, A1s sharing seeds; weight_sort excluded (ceiling in A/B-002). Protocol from the base.
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [stack_gentle, wipe_hard, door_latch]
+sessions:
+  - {practice: [9280, 9281, 9282, 9283, 9284], heldout: [9285, 9286, 9287, 9288, 9289]}
+  - {practice: [9290, 9291, 9292, 9293, 9294], heldout: [9295, 9296, 9297, 9298, 9299]}
