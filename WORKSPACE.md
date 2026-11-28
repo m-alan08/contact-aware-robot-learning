@@ -320,6 +320,9 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 13:35 UTC: **C-005 done** ([results/cd/c5_provenance.json](results/cd/c5_provenance.json)): peel's released
+  episodes are outside its checkpoint's q01-q99 in 6% of values vs about 2% for chip and wipe: not a mismatch by the
+  rule, so normalization does not explain peel's 26x open-loop error. CPU pod deleted; list-pods empty.
 - 2026-11-28 13:30 UTC: **A-006 done (confirmatory)** ([results/a006/](results/a006/)): contradicts. d = A1s - notes mean
   = 0.5, -2, 1, 1, -1, -0.5 (mean -0.17, signed-rank p 0.64); held-out 10/30 vs 15/30 and 7/30. The A-005 lead was
   arm variance: two identical notes arms differed by 15 vs 7. Routines ran in all 6 sessions. Billed $19.08. Two

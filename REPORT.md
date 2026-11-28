@@ -117,6 +117,8 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | A-006 (confirmatory) | Do routines raise held-out success with Kimi? (6 fresh sessions; primary pre-registered from the A-005 lead) | Contradicts: d = A1s - notes mean = 0.5, -2, 1, 1, -1, -0.5 (mean -0.17, p 0.64). Held-out 10/30 vs 15/30 and 7/30. The two identical notes arms differed by 15 vs 7. [results/a006/](results/a006/) |
 
+| C-005 (data check) | Do the released peel episodes match the peel checkpoint's stats? | Mostly: 6% of values outside its q01-q99 vs about 2% for chip and wipe, under the mismatch threshold. Peel's large open-loop error stays unexplained. [results/cd/c5_provenance.json](results/cd/c5_provenance.json) |
+
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
@@ -127,7 +129,8 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
    tests on these checkpoints are exhausted.
 2. A and B are stopped with both agent models. Any future agent-memory study needs far more sessions per arm: two
    identical notes-only Kimi arms differed by 15 vs 7 held-out successes out of 30 (A-006).
-3. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
+3. Peel: the released episodes are only mildly outside the checkpoint's normalization range (6% vs 2%, C-005), so the
+   26x open-loop error is unexplained; peel stays out of claims until the authors' training data are released.
 
 Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
 effect" read as touch-specific until C-004 showed the camera rows behave the same way.
