@@ -203,6 +203,13 @@ None yet.
 
 ## Log
 
+- 2026-11-28 03:15 UTC: **G0 done (chip, RTX 4090, 3 GPU-min).** Pilot matches VTAM's own pipeline exactly on the
+  real weights (max abs difference 0.0 at 10 and 5 steps). Full arm, batch 1, bf16, 10 action steps: VAE 18 ms, world
+  model 35 ms, action expert 189 ms, call 242 ms, peak 5.2 GB (fits a 16 GB GPU). Timing-only variants: dropping the
+  future slots or the tactile view each cuts the world-model pass to 26 ms (about 9 ms, 4% of a call). The trained
+  latefuse arm (no future-tactile tokens) is slower, 248 ms per call (its action expert also attends to the tactile
+  memory tokens). 5 action steps: 148 ms. So future-tactile computation is not a bottleneck here; the action expert
+  is. D-001 verdict on chip pending analyze_cd.py (pre-registered rule: latefuse speedup < 10% = small).
 - 2026-11-27: New direction from the brief. Archived H1-001, H1-002, H2-001A under `prior_results/`; removed the old
   codebase. Cloned 12 repos source-only. Surveyed framework and WAM repos (subagents; key citations re-checked by
   hand). Read the shared literature review (Google Doc, last edited 2026-11-27; `docs/literature_review.pdf` was saved
