@@ -48,3 +48,25 @@ def test_gripper_slice_is_one_dim():
 def test_summary_serializes_numpy_scalars():
     import json
     assert json.loads(json.dumps({"steps": [np.int64(10), np.int64(5)], "ms": np.float32(1.5)}, default=jsonable)) == {"steps": [10, 5], "ms": 1.5}
+
+
+def test_localize_known_answer(tmp_path):
+    """Only cross-view layers carry the planted effect: cross_view is localized, within_view is not."""
+    import json, types
+    from analyze_cd import localize_task
+    from groups import layer_groups
+    g = layer_groups(28, 0, 6)
+    r = np.random.default_rng(1)
+    n, k = 24, 4
+    base, eps = r.normal(size=(n, 1, 1, 54, 26)), 0.01 * r.normal(size=(n, 1, k, 54, 26))
+    dirn = r.normal(size=(n, 1, 1, 54, 26))
+    w = np.array([0.02 if i % 3 == 0 else 0.0 for i in range(28)])            # per-layer weight: cross-view layers only
+    conds = ["native", *g]
+    norm = np.concatenate([base + eps] + [base + eps + w[ls].sum() * dirn for ls in g.values()], 1)
+    d = tmp_path / "c2_localize_chip_full"
+    d.mkdir()
+    np.savez(d / "localize.npz", norm=norm.astype(np.float32), conds=conds, groups=json.dumps(g))
+    np.savez(d / "windows.npz", ep=np.repeat([10, 50, 90], 8))
+    res = localize_task(types.SimpleNamespace(out_root=str(tmp_path)), "chip")
+    assert res["groups"]["cross_view"]["localized"] and abs(res["groups"]["cross_view"]["share_of_all"] - 1) < 0.05
+    assert not res["groups"]["within_view"]["localized"] and res["groups"]["within_view"]["share_of_all"] < 0.05

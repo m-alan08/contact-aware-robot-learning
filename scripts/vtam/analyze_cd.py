@@ -91,6 +91,26 @@ def intervene_task(a, task, arm):
     return res
 
 
+def localize_task(a, task):
+    """C-002: share of the all-layers current-touch effect carried by each layer group, vs random same-size groups."""
+    d = os.path.join(a.out_root, f"c2_localize_{task}_full")
+    z, win = np.load(os.path.join(d, "localize.npz")), np.load(os.path.join(d, "windows.npz"))
+    norm, conds, groups, ep = z["norm"], list(z["conds"]), json.loads(str(z["groups"])), win["ep"]
+    E, floor = effects(norm, conds, J)                                                 # [N, C], [N]
+    allE = E[:, conds.index("all")]
+    assert (allE > 0).all() and (floor > 0).all(), "zero denominator"
+    res = dict(task=task, n_windows=int(len(ep)), episodes=sorted(map(int, np.unique(ep))), floor=float(np.median(floor)), groups={})
+    for g, ls in groups.items():
+        e = E[:, conds.index(g)]
+        res["groups"][g] = dict(layers=ls, ratio=float(np.median(e / floor)), share_of_all=float(np.median(e / allE)),
+                                share_ci=boot(ep, e / allE, np.median))
+    for g in ("cross_view", "within_view", "early", "mid", "late"):
+        q, k = res["groups"][g], len(groups[g])
+        q["random_max_ratio"] = max(res["groups"][r]["ratio"] for r in groups if r.startswith(f"random{k}_"))
+        q["localized"] = bool(q["share_of_all"] >= 0.5 and q["ratio"] > q["random_max_ratio"])
+    return res
+
+
 def profile_task(a, task, arm):
     d = os.path.join(a.out_root, f"{a.prefix}profile_{task}_{arm}")
     P = json.load(open(os.path.join(d, "profile.json")))
@@ -132,6 +152,7 @@ def main():
         for r in arms.values():
             r.pop("_err")
             out["intervene"].append(r)
+    out["localize"] = [localize_task(a, t) for t in a.tasks if os.path.exists(os.path.join(a.out_root, f"c2_localize_{t}_full", "localize.npz"))]
     full = {r["task"]: r for r in out["profile"] if r["arm"] == "full"}
     late = {r["task"]: r for r in out["profile"] if r["arm"] == "latefuse"}
     for t in set(full) & set(late):              # D-001 rule: trained latefuse arm vs full arm, total call at default steps
