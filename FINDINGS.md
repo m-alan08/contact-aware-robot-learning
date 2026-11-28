@@ -18,6 +18,18 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-28, verified (Hugging Face and arXiv APIs): N0-TWAM (2607.23783) is the only tactile WAM with public UniVTAC
+  checkpoints: `NeoteAI/n0-twam-univtac-absee`, `n0-twam-univtac-delta` and `n0-twam-task-specific`, all public,
+  ungated and Apache-2.0. It fully denoises future frames, so its step counts (`num_inference_steps`,
+  `action_num_inference_steps`, default 10 each, per its server config, fetched) are the video-WAM speed axes, testable
+  in closed loop without retraining. It needs a GPU with at least 40 GB and ships no UniVTAC client; its documented
+  client targets NeoSim, whose repo returns 404 (fetched). VTAM's authors measured it at 3.4 s eager per chunk, against
+  VTAM's 588 ms.
+- 2026-11-28, partial (37-paper audit, mostly full text): tactile WAMs have measured a speed result on only five
+  axes, one paper each: denoising-step cache (Dream-Tac), tactile token merging (DexTacWAM 363 to 282 ms), a cached
+  fast tactile correction (TacPAC 30 vs 629 ms), dropping video generation (OmniVTA 480 to 230 ms) and compilation
+  (VTAM). None found for step distillation, visual token pruning, tactile frame rate or resolution, early exit, layer
+  skipping, quantization, a vision-to-touch rate sweep, or dropping tactile prediction at inference.
 - 2026-11-28, verified (VTAM paper, Table 8: one L40S, bf16, batch 1): 10 action steps take 588 ms eager and 145 ms
   compiled; the real robot uses 5 steps at 141 ms per chunk; Fast-WAM is 127 ms compiled. Trained on 4 A100s, batch 16
   per GPU. **Caveat on our D-001/D-002:** our timings were eager (call = 53 + 18.9 x steps ms on a 4090, fitting 242 ms
