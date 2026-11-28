@@ -271,3 +271,20 @@ def test_a003_rule_known_answers():
     assert decide(_ps3(1050, 600, 2, 2))["verdict"] == "contradicts"        # test success 2 lower
     d = decide(_ps3(1050, 600, 4, 2))
     assert d["arm_spread"] == [0.05] * 4 and d["saving_vs_A0"] == [0.4] * 4
+
+
+def _ps5(fc_a0r, fc_b1, ho_b1):
+    rows = []
+    for s in range(4):
+        for c, fc, ho in (("A0", 4, 3), ("A0r", fc_a0r, 3), ("A1s", 4, 3), ("B1", fc_b1, ho_b1)):
+            rows.append((s, c, fc, ho, 1000, 40, 1, 1))
+    return _ps(rows)
+
+
+def test_a005_b_rule_known_answers():
+    from analyze_a005 import b_decide
+    assert b_decide(_ps5(4, 1, 3))["verdict"] == "supports"         # 3 fewer false claims, no arm spread
+    assert b_decide(_ps5(1, 1, 3))["verdict"] == "inconclusive"     # gain equals the no-treatment spread
+    assert b_decide(_ps5(4, 4, 3))["verdict"] == "contradicts"      # no fewer false claims
+    assert b_decide(_ps5(4, 1, 1))["verdict"] == "contradicts"      # held-out success 2 lower
+    assert b_decide(_ps5(4, 1, 3))["false_claim_gain"] == [3] * 4
