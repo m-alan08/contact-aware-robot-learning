@@ -1,0 +1,103 @@
+# Report: low-compute preliminary experiments
+
+2026-11-28. Brief: [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md). Every rule below was committed before its run
+([WORKSPACE.md](WORKSPACE.md), pre-registrations). Results files: [results/](results/). Registry:
+[experiment_registry.csv](experiment_registry.csv). door_latch (A/B-002) is still running; its row is marked pending.
+
+## 1. What ran
+
+| ID | Setting | Conditions | Size |
+|---|---|---|---|
+| A-001, B-001 | ForceHarness HiddenPhys `peg_in_hole_hard`, MuJoCo, GLM-5.3 agent | A0 notes; A1 notes + routines; B1 notes + surface-reference line | 3 paired sessions (+ session 0 as implementation check) x 10 attempts |
+| A/B-002 | 5 task buckets: peg with 25 mm hole error, stacking, wiping, door latch, weight sorting | A0, A1, B1 | 2 paired sessions per bucket x 10 attempts |
+| C-001 | VTAM stage-2 checkpoints, chip / cucumber peel / whiteboard wipe, open loop on recorded episodes | native; donor, mean and reseed swaps of future-touch, future-camera and current-touch rows | 40 windows from 5 episodes per task and arm, 4 sampler seeds |
+| D-001 | same | full vs latefuse arm; 10 vs 5 action steps; timing-only variants | batch 1, bf16, 3 warmup + 10 timed calls |
+
+Agent model: GLM-5.3 on a RunPod public endpoint, the only LLM reachable with existing credits, used on both sides of
+every comparison. Absolute success rates are not comparable to the ForceHarness paper (GPT-6 Astra).
+
+## 2. Resources
+
+| Item | Used | Note |
+|---|---|---|
+| RunPod total | $14.74 so far | prepaid balance $140.39 to $125.64; door latch and two CPU pods still running |
+| GPU | about 1.2 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
+| CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod, 8-vCPU prep pod | the pilot pod was terminated after its runs were archived to the network volume |
+| Agent LLM | about $10 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
+| Failed or invalid runs | A-001 session 0 (routine tool unused, amendment 1); door latch B1 session 0 crashed on a runner bug (kept as `crashed_B1_s0_keyerror`, rerun on the same seeds) | |
+
+Pods terminate themselves with [scripts/runpod_guard.sh](scripts/runpod_guard.sh) on job exit, GPU idle or a time cap.
+
+## 3. Results
+
+**A: agent-built routines vs notes.** Practice input tokens; test successes of 5; false success claims; A0 / A1 / B1.
+
+| Bucket | Sessions | Practice tokens (k) | Test successes | False claims | Routines defined / run in test | Verdict (pre-registered) |
+|---|---|---|---|---|---|---|
+| Peg (pilot) | 3 | 937 / 1173 / 1267 | 13 / 13 / 10 | 3 / 1 / 5 | 1 / 0 | A inconclusive, mechanism unused; B contradicts |
+| Peg, 25 mm error | 2 | 1428 / 628 / 443 | 6 / 7 / 7 | 5 / 3 / 3 | 9 / 10 (session 0 only) | A supports, B supports; likely A0 variance (below) |
+| Stacking | 2 | 554 / 579 / 742 | 10 / 9 / 9 | 1 / 0 / 0 | 0 / 0 | A, B inconclusive |
+| Wiping | 2 | 930 / 892 / 549 | 10 / 8 / 10 | 2 / 4 / 0 | 7 / 0 | A, B inconclusive |
+| Weight sorting | 2 | 427 / 424 / 448 | 10 / 10 / 10 | 0 / 0 / 0 | 0 / 0 | A inconclusive; B "contradicts" with nothing to reduce |
+| Door latch | 2 | pending | | | | |
+
+- Red-team of the peg 25 mm bucket: B1, which has no routines, was cheaper than A1 in both sessions, and A1 ran no
+  routine in session 1. The paired "supports" verdicts are best explained by an unlucky A0 arm (one arm per session).
+- Inside A1, peg 25 mm session 0, once the agent built `find_hole` and `seat_peg`, each test attempt took 3 model
+  calls and about 15k input tokens, against 7-12 calls without routines, at 3 of 5 successes. One session: a lead.
+- Routine building cost: wiping session 0, A1 spent about 4x A0's practice tokens defining 7 routines, none used in test.
+- The only peg-pilot routine stopped after its first step: its `success_if` (termination "completed") held after
+  the first move. Checking success after every step is easy to misuse.
+- B-001 post hoc (labeled): the surface line was in every B1 result; the agent's reasoning mentioned it in 9 of 30
+  attempts; in 10 attempts it released and claimed success while the line said the peg was not in.
+
+**C: does VTAM use predicted future touch?** Change in executed actions as a multiple of the sampler noise floor,
+median over 40 windows [episode-bootstrap 95% CI]. Joints unless noted.
+
+| Task | Future touch, donor | Same-size future camera, donor | Current touch, donor | Gripper, future touch | Verdict (joints / gripper) |
+|---|---|---|---|---|---|
+| Chip | 0.97 [0.66, 1.63] | 1.98 [1.73, 2.81] | 2.52 [2.07, 14.56] | 0.58 [0.38, 1.30] | inconclusive / absent |
+| Peel (low confidence) | 0.68 [0.45, 0.92] | 0.58 [0.46, 0.83] | 0.36 [0.28, 0.63] | 0.31 [0.24, 0.46] | absent / absent |
+| Wipe | 1.83 [1.57, 1.95] | 4.64 [4.24, 5.55] | 2.09 [1.79, 2.35] | 0.68 [0.54, 1.09] | present, not specific / absent |
+
+- Resampling the world model's future noise moves joint actions only 0.06-0.13x (gripper up to 0.32x on wipe): the predicted rows follow context.
+- No contact dependence: on chip the future-touch effect is 1.01x in high-contact windows and 0.96x in low.
+- The latefuse arm (touch skips the world model) barely uses touch: current-touch swaps move it 0.09-0.14x. It fits
+  recorded joints better than the full arm on chip and wipe (paired difference about -0.0023 rad, CIs below 0).
+- Peel caution: open-loop joint error 0.20 rad (chip and wipe 0.0076-0.0078) and every swap stays below noise; the released
+  peel data may not be the checkpoint's training data.
+
+**D: where the time goes** (RTX 4090, batch 1, bf16). Full arm at 10 action steps: VAE 18 ms, world model 35 ms,
+action expert 189-206 ms, call 242-260 ms, peak 5.2 GB. Dropping future slots or the touch view saves about 9 ms
+(about 4% of a call). The retrained latefuse arm is -2.3%, +2.8% and +8.2% faster on chip, peel and wipe: "small" by
+the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves joint actions 0.38-0.94x the noise floor.
+
+## 4. Claims
+
+| Claim | Status |
+|---|---|
+| VTAM's actions depend on its predicted future-touch rows more than on a same-size future-camera swap | Not supported on any task |
+| VTAM uses touch through its current-touch rows | Supported on chip and wipe (open loop) |
+| Removing future-touch computation is a meaningful VTAM speed-up | Not supported: small on all three tasks |
+| Fewer action-denoising steps keep actions within noise | Suggestive only (diagnostic; no closed loop) |
+| Agent-built contact routines reduce acquisition cost | Not shown: rarely adopted by GLM-5.3; one-session lead |
+| A depth-below-surface line reduces false success claims | Not shown with GLM-5.3; the line was mostly not used |
+| Anything about real robots, closed-loop success, or physical shift (friction, compliance) | Not tested |
+
+## 5. Continue, revise or stop
+
+| Track | Decision | Why |
+|---|---|---|
+| A routines | Revise | The capability is rarely used and once misused; test with one interface change (success checked after the last step) and 4+ sessions on the 25 mm bucket |
+| B contact evidence | Stop with this model | No effect on the pilot; the line was ignored; revisit only with a stronger model |
+| C interpretability | Revise | Future-touch rows are not used beyond camera rows; the current-touch pathway is the live one; localization gate not met |
+| D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates, so step count is the lever, which is a known one |
+
+## 6. Cheapest next experiments
+
+1. A, CPU + about $2 LLM: the 25 mm peg bucket with 4 more sessions and `success_if` checked after the last step only,
+   to separate a routine effect from arm variance.
+2. C, about 0.2 GPU-h: current-touch row swaps by layer group on chip and wipe (the effect that exists), on the 3
+   held-back validation episodes per task, against random layer-group controls.
+3. D, about 0.2 GPU-h: action-step sweep (2, 3, 5, 10) on the same windows, to find where actions leave the noise floor.
+4. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
