@@ -310,3 +310,16 @@ def test_a006_rule_known_answers():
     assert decide(_ps6((2,) * 6, ho_a0=(1,) * 6, ho_a0r=(3,) * 6))["verdict"] == "contradicts"   # equals the arms' mean
     assert abs(signed_rank_p([1, 1, 1, 1, 1, 1]) - 1 / 64) < 1e-12 and signed_rank_p([-1, -1]) == 1.0
     assert decide(_ps6((3,) * 6))["heldout_tokens_below_both"] == 6
+
+
+def _ps7(a1s, a0=(2, 2), a0r=(2, 2)):
+    return _ps([(s, c, 1, ho[s], 1000, 40, 1, 1) for s in (0, 1) for c, ho in (("A0", a0), ("A0r", a0r), ("A1s", a1s))])
+
+
+def test_a007_screen_known_answers():
+    from analyze_a007 import screen
+    assert screen(_ps7((4, 4)))["verdict"] == "candidate"                     # +2 in both sessions
+    assert screen(_ps7((5, 3)))["verdict"] == "no large effect seen"          # +3 and +1
+    assert screen(_ps7((4, 4), a0=(4, 0), a0r=(2, 2)))["verdict"] == "no large effect seen"   # d 1 and 3
+    assert screen(_ps7((5, 5), a0=(5, 5), a0r=(5, 5)))["verdict"] == "uninformative (ceiling)"
+    assert screen(_ps7((4, 4)))["d"] == [2.0, 2.0]
