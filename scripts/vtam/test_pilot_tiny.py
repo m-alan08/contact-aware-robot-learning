@@ -189,3 +189,16 @@ def test_localize_full(assets):
     conds, norm = list(z["conds"]), z["norm"]                                 # [N, conds, K, 54, 26]
     assert conds[:7] == ["native", "all", "cross_view", "within_view", "early", "mid", "late"] and norm.shape[:3] == (N_WIN, len(conds), 2)
     assert np.isfinite(norm).all() and not np.array_equal(norm[:, conds.index("all")], norm[:, 0])   # the swap is live
+
+
+def test_specific_full(assets):
+    out = os.path.join(assets["tmp"], "spec")
+    pilot.main(argv(assets, "specific", "full", out))
+    z = np.load(os.path.join(out, "specific.npz"))
+    conds, norm = list(z["conds"]), z["norm"]                                 # [N, 7, K, 54, 26]
+    assert conds == ["native"] + [f"{g}_{k}" for g in ("cur_tac", "cur_vis0", "cur_vis1") for k in ("all", "late")]
+    assert norm.shape[:3] == (N_WIN, 7, 2) and np.isfinite(norm).all()
+    for k in range(1, 7):                                                     # every swap is live
+        assert not np.array_equal(norm[:, k], norm[:, 0]), conds[k]
+    assert not np.array_equal(norm[:, 1], norm[:, 3])                         # touch rows and camera rows differ
+    assert json.loads(str(z["groups"]))["cur_tac_late"] == ["cur_tac", [2]]   # late third of 3 layers

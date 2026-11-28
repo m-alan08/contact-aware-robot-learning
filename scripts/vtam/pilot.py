@@ -70,7 +70,8 @@ class Ctx:
         cur, fut = slice(0, self.M * hw), slice(self.M * hw, self.F * hw)  # tokens 0-191, 192-287
         vis, tv = slice(0, tac), slice(tac, tac + 1)
         self.groups = {"cur_vis": (vis, cur), "fut_vis": (vis, fut),  # (view slice, token slice) in 'l v (f h w) d'
-                       "fut_vis0": (slice(0, 1), fut)}  # one RGB view's future rows: same size as fut_tac (96 tokens)
+                       "fut_vis0": (slice(0, 1), fut),  # one RGB view's future rows: same size as fut_tac (96 tokens)
+                       "cur_vis0": (slice(0, 1), cur), "cur_vis1": (slice(1, 2), cur)}  # one RGB view: size of cur_tac
         if not self.n_late:
             self.groups |= {"cur_tac": (tv, cur), "fut_tac": (tv, fut)}
 
@@ -187,19 +188,34 @@ def put_layers(buf, src, g, layers):  # copy one row group of src into a clone o
     return out
 
 
-def localize(c, a, W, bufs, hists):  # C-002: donor current-touch rows in a subset of layers only
-    assert not c.n_late, "localize needs the full arm (current-touch rows in the world-model buffer)"
-    groups = layer_groups(len(bufs[0]), a.layer_seed, a.n_random)
+def swaps(c, a, W, bufs, hists, conds):  # {name: (row group, layers)}: donor rows of that group in those layers only
+    assert not c.n_late, "needs the full arm (current-touch rows in the world-model buffer)"
     n = c.cfg["num_inference_step"]
     out = []
     for i in range(len(W)):
         nat, don = bufs[i].to(c.dev), bufs[W[i]["donor"]].to(c.dev)
-        B = [nat] + [put_layers(nat, don, c.groups["cur_tac"], ls) for ls in groups.values()]
+        B = [nat] + [put_layers(nat, don, c.groups[g], ls) for g, ls in conds.values()]
         out.append([[act(c, b, hists[i], None, n, s, None).cpu().numpy() for s in a.seeds] for b in B])
         print(f"window {i + 1}/{len(W)} ep {W[i]['ep']} t {W[i]['t']}", flush=True)
-    np.savez(os.path.join(a.out, "localize.npz"), norm=np.array(out, np.float32), conds=["native", *groups],
-             groups=json.dumps(groups), seeds=a.seeds, steps=n)  # norm: [N, conds, K, 54, 26]
+    return np.array(out, np.float32), n  # [N, 1 + conds, K, 54, 26]
+
+
+def localize(c, a, W, bufs, hists):  # C-002: donor current-touch rows in one layer group at a time
+    groups = layer_groups(len(bufs[0]), a.layer_seed, a.n_random)
+    norm, n = swaps(c, a, W, bufs, hists, {g: ("cur_tac", ls) for g, ls in groups.items()})
+    np.savez(os.path.join(a.out, "localize.npz"), norm=norm, conds=["native", *groups],
+             groups=json.dumps(groups), seeds=a.seeds, steps=n)
     return list(groups)
+
+
+def specific(c, a, W, bufs, hists):  # C-004: current-touch rows vs each RGB view's current rows (same size)
+    L = len(bufs[0])
+    conds = {f"{g}_{k}": (g, ls) for g in ("cur_tac", "cur_vis0", "cur_vis1")
+             for k, ls in (("all", list(range(L))), ("late", layer_groups(L, 0, 0)["late"]))}
+    norm, n = swaps(c, a, W, bufs, hists, conds)
+    np.savez(os.path.join(a.out, "specific.npz"), norm=norm, conds=["native", *conds],
+             groups=json.dumps({k: [g, ls] for k, (g, ls) in conds.items()}), seeds=a.seeds, steps=n)
+    return list(conds)
 
 
 def pipeline_action(c, pipe, x, hist, n, seed):  # upstream reference call (full arm only; no late-fuse argument)
@@ -341,6 +357,8 @@ def run(a):
                 meta["conds"] = intervene(c, a, W, bufs, lats, lates, hists)
             if a.mode == "localize":
                 meta["groups"] = localize(c, a, W, bufs, hists)
+            if a.mode == "specific":
+                meta["conds"] = specific(c, a, W, bufs, hists)
     dump(meta, os.path.join(a.out, "meta.json"))
 
 
@@ -377,6 +395,7 @@ def main(argv):
     lo = sub.add_parser("localize", parents=[base])
     lo.add_argument("--layer_seed", required=True, type=int)
     lo.add_argument("--n_random", required=True, type=int)
+    sub.add_parser("specific", parents=[base])
     a = p.parse_args(argv)
     a.argv = argv
     if a.mode == "embed":
