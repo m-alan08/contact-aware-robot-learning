@@ -158,3 +158,18 @@ effect" read as touch-specific until C-004 showed the camera rows behave the sam
 | What infrastructure helps an agent use touch? | Not shown for the one tool tested: the depth-below-surface line did not cut false success claims (B-001; A-005). The agent mentioned it in 9 of 30 attempts. A per-step success check stopped routines early (fixed in A-003) | Probing tools, failure localization, choice of correction |
 | How much does action generation rely on predicted future touch? | No more than on a same-size future-camera swap (C-001). Gripper below the noise floor on every task. The rows add nothing over current touch (C-003). Late layers carry the effect for every view (C-002, C-004) | Single attention heads; closed-loop grip, motion and recovery |
 | Can tactile prediction be reduced or removed at inference? | Removing it saves little: about 4% of a call, latefuse arm under 10% faster (D-001). 3 action steps are about 55% faster and stay within sampler noise (D-002, open loop) | A training-only future-touch variant; closed-loop success; unfamiliar contact conditions |
+
+## 8. Are the speed results new?
+
+No. Prior work below is read from abstracts only.
+
+- Fewer action-denoising steps is a standard lever for flow and diffusion policies.
+- Future prediction used only in training is Fast-WAM's idea for video ([2603.16666](https://arxiv.org/abs/2603.16666)).
+  Tactile WAMs cover nearby ground: DexTacWAM uses force only as a training target
+  ([2609.24976](https://arxiv.org/abs/2609.24976)), TacDyn-WAM predicts compact tactile dynamics instead of future
+  tactile images ([2610.00638](https://arxiv.org/abs/2610.00638)), and Dream-Tac reports 1.8x faster inference
+  ([2606.08737](https://arxiv.org/abs/2606.08737)).
+- "Future touch is about 4% of a VTAM call" is a measurement on one model: its world model is a single pass, so there
+  is little imagination cost to remove.
+- Possibly new, a lead only: causal row swaps against a same-size camera control (C-001, C-004). No paper found that
+  does this (search not exhaustive). Closed loop in UniVTAC would settle it.
