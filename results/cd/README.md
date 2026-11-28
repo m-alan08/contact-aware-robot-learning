@@ -27,3 +27,7 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
 - D-002 (`d2_steps.json`): action-step sweep, full arm, chip and wipe. Joint change vs 10 steps, x the noise floor:
   5 steps 0.47 / 0.39, 3 steps 0.96 / 0.77, 2 steps 1.24 / 1.19, 1 step 2.90 / 2.87. 3 steps is the smallest within
   noise on both, at 109-110 ms per call (vs 242). Open loop; a diagnostic, not a method.
+- C-002 (`c2_localize.json`): the current-touch effect replicates on the held-back validation episodes (chip 2.98x,
+  wipe 2.51x the noise floor) and is carried mainly by the late world-model layers 19-27 (share of the all-layers effect
+  0.78 and 0.80; above every random 9-layer group on both tasks). Cross-view blocks: localized on chip, not on wipe.
+  Early layers: 0.04 and 0.29 share. Open loop; 3 episodes per task.
