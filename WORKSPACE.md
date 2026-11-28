@@ -8,8 +8,8 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 
 | Track | State | Since | Next step | Waiting on |
 |---|---|---|---|---|
-| A routines vs memory | calibrating | 2026-11-27 | 3 independent A0 attempts on dev seeds 9000-9002 (first-attempt success, cost); then pre-register A-001 | - |
-| B contact evidence | waiting | 2026-11-27 | pick one gap from A0 failure traces | A0 traces |
+| A routines vs memory | running | 2026-11-28 | pilot sessions 1-3 (A0, A1) on the CPU pod; session 0: routines unused, amendment 1 | sessions |
+| B contact evidence | running | 2026-11-28 | B1 sessions 1-3 (surface-reference line), B0 = A0 arms | sessions |
 | C VTAM interpretability | designing | 2026-11-27 | read VTAM inference path; write cache/intervention script; GPU smoke | - |
 | D VTAM efficiency | designing | 2026-11-27 | profiling script, same GPU session as C | C setup |
 
@@ -22,6 +22,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 | Experiments (planned, running, done) | [experiment_registry.csv](experiment_registry.csv) |
 | Cloned repos and commit SHAs | [third_party.csv](third_party.csv) (clones live in `third_party/`, git-ignored) |
 | Earlier H1/H2 results | [prior_results/](prior_results/) |
+| Check-in page (private; ask Praneeth for access) | https://claude.ai/artifact/BsoRRYK8tFB6sC54tdQfJB |
 | Final write-up | `REPORT.md` (not written yet) |
 
 Setup to reproduce the clones: `GIT_LFS_SKIP_SMUDGE=1 git clone <repo> third_party/<name>` then
