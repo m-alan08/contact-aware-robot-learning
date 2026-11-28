@@ -20,8 +20,8 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $24.26 (round 1 $17.91, round 2 $6.02, round 3 $0.33) | prepaid balance $140.39 to $116.12; the 80 GB network volume (about $0.19/day) still holds the raw archives |
-| GPU | about 1.6 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
+| RunPod total | $27.64 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $3.38) | prepaid balance $140.39 to $112.75; the 80 GB network volume (about $0.19/day) still holds the raw archives |
+| GPU | about 1.8 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
 | CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
 | Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
 | Failed or invalid runs | A-001 session 0 (routine tool unused, amendment 1); door latch B1 session 0 crashed on a runner bug (kept as `crashed_B1_s0_keyerror`, rerun on the same seeds) | |
@@ -93,12 +93,12 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | Track | Decision | Why |
 |---|---|---|
-| A routines | Stop with this model | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance |
-| B contact evidence | Stop with this model | No effect on the pilot; the line was ignored; revisit only with a stronger model |
+| A routines | Stop with GLM-5.3; Kimi round proposed | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance |
+| B contact evidence | Stop with GLM-5.3; Kimi round proposed | No effect on the pilot; the line was ignored. A-004 (Kimi K3.1 Pro, one session per arm): B1 had the best held-out success (3 of 5) at the lowest cost, but one session is not evidence |
 | C interpretability | Stop the touch-specific angle (open loop) | Neither predicted future touch (C-001) nor current touch (C-004) moves VTAM's actions more than a same-size camera swap. Only a closed-loop test with touch-dependent outcomes could still change this |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2-4 (after the report above, same rules; C-003 exploratory)
+## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility)
 
 | ID | Question | Result |
 |---|---|---|
@@ -111,6 +111,8 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | C-004 | Is the current-touch effect specific to touch? (same-size current-camera control; chip, wipe; 8 episodes) | No. Joints, x floor: chip touch 3.05 [1.98, 8.56] vs cameras 3.73 and 2.21; wipe touch 2.17 [2.00, 2.45] vs cameras 8.08 and 5.54. Late share 0.65-0.86 for every view. Post hoc: no contact phase where touch beats the cameras. [results/cd/c4_specific.json](results/cd/c4_specific.json) |
 
+| A-004 (feasibility) | Does a stronger agent model (Kimi K3.1 Pro) behave differently? (one session per arm, peg bucket) | Routines are built (8) and run in every held-out attempt (10 runs), unlike GLM-5.3. Held-out success A0 1, A1s 0, B1 3 of 5; practice tokens A1s -51%, B1 -70% vs A0. One session per arm: no claim. [results/a004/](results/a004/) |
+
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
@@ -119,8 +121,9 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
 1. C and D in closed loop: VTAM in a simulator where touch decides the outcome (slip, insertion force), with touch and
    same-size camera ablations. UniVTAC configs are unreleased; this needs the authors' release or a port. Open-loop
    tests on these checkpoints are exhausted.
-2. A or B with a stronger agent model (needs an Anthropic or OpenAI key), with at least 2 replicate arms per
-   condition, since one-arm comparisons here varied by up to 90%.
+2. A and B with Kimi K3.1 Pro (RunPod public endpoint, no new key): A-005, 4 sessions x (A0, A0r, A1s, B1) on the
+   peg bucket with the A-003 rule, about $15-20 at A-004's billed rate. A-004 showed Kimi builds and runs routines,
+   which GLM-5.3 rarely did. Needs the user's OK.
 3. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
 
 Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
