@@ -149,6 +149,27 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## Round 5 pre-registration (2026-11-28, before any run): A-009 and C-006, the two empty coverage cells
+
+Every task bucket has now been run except two cells: weight sorting with Kimi K3.1 Pro, and peel in the C-004
+touch-vs-camera test. Both reuse frozen analysis code unchanged.
+
+**A-009 (screen): the A-007 screen on `weight_sort`.** 2 sessions (seeds 9330-9349, [configs/a009.yaml](configs/a009.yaml)),
+arms A0, A0r, A1s sharing seeds, Kimi K3.1 Pro. Rule exactly as A-007 ([analyze_a007.py](scripts/forceharness/analyze_a007.py),
+sha256 `b9bcfb8841048210...`): d = A1s held-out successes - mean(A0, A0r) per session; *candidate* if d >= 2 in both
+sessions; *uninformative (ceiling)* if both notes arms are at 5 of 5 in both sessions; otherwise *no large effect seen*.
+False success claims per arm are reported (descriptive). Prediction: uninformative (ceiling); GLM-5.3 scored 10 of 10
+held-out in every arm in A/B-002. Budget: $8 logged cap per session, about $7 billed; 8-vCPU CPU pod under
+`runpod_guard.sh`, one wave of 6, analysis inside the guarded job.
+
+**C-006: C-004 on peel.** `run_gpu.sh C6`: peel, full arm, all 8 downloaded episodes (5 analysis + 3 validation), 4
+windows each (32), 4 sampler seeds; same conditions, metric and rule as C-004 (`analyze_cd.py` `specific_task`,
+sha256 `e759c2c3aec979cf...`). Prediction: touch *absent* (C-001: peel current-touch swap 0.36x the floor [0.28, 0.63]).
+Secondary, descriptive (lead for the C-005 peel-error question, no claim): if the E/N CIs of touch and both camera
+views (all layers) all lie below 1, peel actions move less than sampler noise under every current-view swap; if a
+camera's CI is above 1 while touch's is below, peel reads the cameras and not touch. GPU: 1.70 of the 2 GPU-h cap used
+(billing, $1.51 at $0.89/h); boot cap 15 min and job guard (12 min, or 5 min GPU idle), so at most 0.25 GPU-h.
+
 ## A-008 pre-registration (2026-11-28, before any run): last Track A run
 
 **Claim at stake:** on tasks Kimi K3.1 Pro already solves, letting it build routines cuts the input tokens it spends
@@ -345,6 +366,8 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 19:46 UTC: **Round 5 registered** (A-009, C-006): the two coverage cells not yet run, weight sorting with Kimi
+  and peel in the touch-vs-camera test. Both reuse frozen analysis code; pushed before any run.
 - 2026-11-28 17:25 UTC: **A-008 done (last Track A run)** ([results/a008/](results/a008/)): inconclusive. Routines'
   held-out tokens below both notes arms in 4 of 6 sessions (rule 5), median saving 24% (rule 25%), success unchanged;
   two wipe sessions saved tokens with no routine runs. Billed $10.42. Track A closed. Total spend $86.50; list-pods empty.
