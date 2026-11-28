@@ -1,0 +1,424 @@
+{
+ "experiment": "C-004",
+ "source": "scripts/vtam/analyze_cd.py specific_task (sha256 e759c2c3aec979cf...) on /workspace/out/c4_specific_{chip,wipe}_full (volume 59wzjepkqi); copy of /workspace/results_c4.json (sha256 4b5ba3855911aa57...)",
+ "run": "RunPod RTX 4090 pod dyeksphulimtxb at 0f19ed2: chip 281 s, wipe 298 s, both exit 0; pod terminated itself on job exit",
+ "note": "E = median over 4 sampler seeds of the RMS change in normalized joints (or gripper) vs native; ratio = E / sampler noise floor; spec = E(cur_tac_all) - max(E(cur_vis0_all), E(cur_vis1_all)); late_share = E(late) / E(all). Medians over 32 windows; CIs are episode-bootstrap 95% (8 episodes, 2000 resamples).",
+ "post_hoc_1": {
+  "label": "post hoc (1 of 2)",
+  "what": "median relative change of the pooled current rows (all layers) between native and donor, per view",
+  "chip": {
+   "cur_vis0": 0.256,
+   "cur_vis1": 0.29,
+   "cur_tac": 0.228
+  },
+  "wipe": {
+   "cur_vis0": 0.167,
+   "cur_vis1": 0.317,
+   "cur_tac": 0.185
+  },
+  "reading": "donor swaps change each view's rows by a similar amount, so the larger camera effect on wipe is not a larger input change"
+ },
+ "results": [
+  {
+   "task": "chip",
+   "n_windows": 32,
+   "episodes": [
+    0,
+    10,
+    20,
+    40,
+    50,
+    60,
+    80,
+    90
+   ],
+   "joints": {
+    "floor_median": 0.04680882766842842,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.1453339010477066,
+      "ratio_median": 3.0468387603759766,
+      "ratio_ci": [
+       1.9846524000167847,
+       8.558836936950684
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.12845605611801147,
+      "ratio_median": 2.4867825508117676,
+      "ratio_ci": [
+       1.8508058786392212,
+       6.218115329742432
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.1705361306667328,
+      "ratio_median": 3.7303452491760254,
+      "ratio_ci": [
+       3.237968921661377,
+       7.402841567993164
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.12189485132694244,
+      "ratio_median": 2.677485227584839,
+      "ratio_ci": [
+       2.397322654724121,
+       3.6415231227874756
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.09181860834360123,
+      "ratio_median": 2.2116031646728516,
+      "ratio_ci": [
+       1.947125792503357,
+       3.508009672164917
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.06280979514122009,
+      "ratio_median": 1.4558708667755127,
+      "ratio_ci": [
+       1.0843381881713867,
+       1.833472490310669
+      ]
+     }
+    },
+    "spec_median": -0.03403981029987335,
+    "spec_ci": [
+     -0.081545889377594,
+     0.2606757581233978
+    ],
+    "spec_floor_median": -0.9115489721298218,
+    "spec_by_view": {
+     "cur_vis0": [
+      -0.06756661832332611,
+      0.2606757581233978
+     ],
+     "cur_vis1": [
+      -0.04845552146434784,
+      0.396720826625824
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.8601161241531372,
+      "ci": [
+       0.7319924235343933,
+       0.903233528137207
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.7315552234649658,
+      "ci": [
+       0.5429523587226868,
+       0.7992477416992188
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.7890385389328003,
+      "ci": [
+       0.42634567618370056,
+       0.8719114065170288
+      ]
+     }
+    },
+    "verdict": "present, not specific to tactile rows"
+   },
+   "gripper": {
+    "floor_median": 0.026939548552036285,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.023265697062015533,
+      "ratio_median": 0.9252656698226929,
+      "ratio_ci": [
+       0.6502081155776978,
+       1.8705565929412842
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.02356218732893467,
+      "ratio_median": 0.9481744766235352,
+      "ratio_ci": [
+       0.6498081684112549,
+       1.6187344789505005
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.014176879078149796,
+      "ratio_median": 0.6215850114822388,
+      "ratio_ci": [
+       0.39428654313087463,
+       0.8316231369972229
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.010743758641183376,
+      "ratio_median": 0.5274612307548523,
+      "ratio_ci": [
+       0.3124215602874756,
+       0.7568362355232239
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.013793278485536575,
+      "ratio_median": 0.48318034410476685,
+      "ratio_ci": [
+       0.2783125638961792,
+       0.67743319272995
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.01082063652575016,
+      "ratio_median": 0.4321841597557068,
+      "ratio_ci": [
+       0.23489442467689514,
+       0.6499273777008057
+      ]
+     }
+    },
+    "spec_median": 0.008208947256207466,
+    "spec_ci": [
+     -0.0004662959836423397,
+     0.021275155246257782
+    ],
+    "spec_floor_median": 0.4682379961013794,
+    "spec_by_view": {
+     "cur_vis0": [
+      -0.0004662959836423397,
+      0.021275155246257782
+     ],
+     "cur_vis1": [
+      0.008410605601966381,
+      0.026701826602220535
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.9918515682220459,
+      "ci": [
+       0.9798191785812378,
+       1.0080710649490356
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.9395239353179932,
+      "ci": [
+       0.9208124876022339,
+       0.962168276309967
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.9570538997650146,
+      "ci": [
+       0.8768543601036072,
+       0.9821598529815674
+      ]
+     }
+    },
+    "verdict": "inconclusive"
+   }
+  },
+  {
+   "task": "wipe",
+   "n_windows": 32,
+   "episodes": [
+    0,
+    10,
+    21,
+    42,
+    52,
+    63,
+    84,
+    95
+   ],
+   "joints": {
+    "floor_median": 0.043395668268203735,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.0954529270529747,
+      "ratio_median": 2.16682505607605,
+      "ratio_ci": [
+       1.99705970287323,
+       2.45015025138855
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.08002662658691406,
+      "ratio_median": 1.8888335227966309,
+      "ratio_ci": [
+       1.7786837816238403,
+       2.111699342727661
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.34653258323669434,
+      "ratio_median": 8.075538635253906,
+      "ratio_ci": [
+       6.193112373352051,
+       8.818299293518066
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.2511044442653656,
+      "ratio_median": 5.805582046508789,
+      "ratio_ci": [
+       4.561799049377441,
+       6.813231468200684
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.22543737292289734,
+      "ratio_median": 5.53787899017334,
+      "ratio_ci": [
+       4.284229278564453,
+       6.140891075134277
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.14866198599338531,
+      "ratio_median": 3.4331727027893066,
+      "ratio_ci": [
+       2.9268007278442383,
+       4.106929779052734
+      ]
+     }
+    },
+    "spec_median": -0.25308674573898315,
+    "spec_ci": [
+     -0.30076509714126587,
+     -0.19074690341949463
+    ],
+    "spec_floor_median": -5.9674787521362305,
+    "spec_by_view": {
+     "cur_vis0": [
+      -0.30076509714126587,
+      -0.16294720768928528
+     ],
+     "cur_vis1": [
+      -0.185776948928833,
+      -0.09479884803295135
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.8536344766616821,
+      "ci": [
+       0.817817211151123,
+       0.9132235646247864
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.7375840544700623,
+      "ci": [
+       0.7081425786018372,
+       0.7843559980392456
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.6473989486694336,
+      "ci": [
+       0.6330063939094543,
+       0.6704874038696289
+      ]
+     }
+    },
+    "verdict": "present, not specific to tactile rows"
+   },
+   "gripper": {
+    "floor_median": 0.00511901592835784,
+    "conds": {
+     "cur_tac_all": {
+      "E_median": 0.0054557607509195805,
+      "ratio_median": 0.9776878356933594,
+      "ratio_ci": [
+       0.6914957165718079,
+       1.6581768989562988
+      ]
+     },
+     "cur_tac_late": {
+      "E_median": 0.004662654362618923,
+      "ratio_median": 0.8387439250946045,
+      "ratio_ci": [
+       0.6259040236473083,
+       1.594852089881897
+      ]
+     },
+     "cur_vis0_all": {
+      "E_median": 0.007283138111233711,
+      "ratio_median": 1.3579014539718628,
+      "ratio_ci": [
+       0.9023643136024475,
+       1.996027946472168
+      ]
+     },
+     "cur_vis0_late": {
+      "E_median": 0.005956617183983326,
+      "ratio_median": 1.1068658828735352,
+      "ratio_ci": [
+       0.7573147416114807,
+       1.331413984298706
+      ]
+     },
+     "cur_vis1_all": {
+      "E_median": 0.005323272664099932,
+      "ratio_median": 0.9894717931747437,
+      "ratio_ci": [
+       0.617728590965271,
+       1.56784987449646
+      ]
+     },
+     "cur_vis1_late": {
+      "E_median": 0.0030843676067888737,
+      "ratio_median": 0.5498538017272949,
+      "ratio_ci": [
+       0.4556613266468048,
+       0.987247109413147
+      ]
+     }
+    },
+    "spec_median": -0.001794505980797112,
+    "spec_ci": [
+     -0.0033417190425097942,
+     0.00026309210807085037
+    ],
+    "spec_floor_median": -0.33063530921936035,
+    "spec_by_view": {
+     "cur_vis0": [
+      -0.0026205512695014477,
+      0.001193310134112835
+     ],
+     "cur_vis1": [
+      -0.0016253057401627302,
+      0.001183048589155078
+     ]
+    },
+    "late_share": {
+     "cur_tac": {
+      "median": 0.9349707365036011,
+      "ci": [
+       0.8533353209495544,
+       1.0360407829284668
+      ]
+     },
+     "cur_vis0": {
+      "median": 0.7908568382263184,
+      "ci": [
+       0.6562056541442871,
+       0.891083836555481
+      ]
+     },
+     "cur_vis1": {
+      "median": 0.6617289185523987,
+      "ci": [
+       0.5496073365211487,
+       0.8369457125663757
+      ]
+     }
+    },
+    "verdict": "inconclusive"
+   }
+  }
+ ],
+ "reading": "Not touch-specific on either task. Swapping the current GelSight rows moves the joints 3.05x (chip) and 2.17x (wipe) the noise floor, but swapping the same number of current rows of one camera view moves them 3.73x / 2.21x (chip) and 8.08x / 5.54x (wipe). Late layers carry most of the effect for every view (late share 0.65-0.86); touch is more late-concentrated than both cameras on wipe only. Gripper below the noise floor for every swap."
+}

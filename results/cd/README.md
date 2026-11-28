@@ -34,3 +34,7 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
 - C-003 (exploratory, `c3_probes.json`): ridge probes, 0.9 s ahead. On chip, late touch rows predict the GelSight
   change far better than the state (R2 gain +0.99 future-touch, +1.14 current-touch, +0.60 camera); future-touch adds
   nothing over current-touch. Peel's state baseline fails across episodes, so peel is not interpretable. n 40.
+- C-004 (`c4_specific.json`): the current-touch effect is not specific to touch. Same-size swaps of one camera view's
+  current rows move the joints as much on chip (touch 3.05x the floor, cameras 3.73x and 2.21x) and 2.5-3.7x more on
+  wipe (touch 2.17x, cameras 8.08x and 5.54x). Late layers carry most of every view's effect (0.65-0.86). 8 episodes,
+  32 windows per task.
