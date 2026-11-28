@@ -1,0 +1,172 @@
+{
+ "experiment": "A-007 (screen)",
+ "source": "analyze_a007.py (sha256 b9bcfb8841048210..., matches the pre-registration) run inside the guarded job on CPU pod 614zq34nmq2o8l (1 h 35 min, terminated itself); read-out pod wrytp1jswikli8 (deleted)",
+ "billed_usd": 13.16,
+ "results": {
+  "door_latch": {
+   "verdict": "no large effect seen",
+   "d": [
+    1.0,
+    0.0
+   ],
+   "heldout_success": {
+    "A0": [
+     5,
+     5
+    ],
+    "A0r": [
+     3,
+     5
+    ],
+    "A1s": [
+     5,
+     5
+    ]
+   },
+   "sessions_with_heldout_routine_runs": 1
+  },
+  "stack_gentle": {
+   "verdict": "uninformative (ceiling)",
+   "d": [
+    0.0,
+    0.0
+   ],
+   "heldout_success": {
+    "A0": [
+     5,
+     5
+    ],
+    "A0r": [
+     5,
+     5
+    ],
+    "A1s": [
+     5,
+     5
+    ]
+   },
+   "sessions_with_heldout_routine_runs": 2
+  },
+  "wipe_hard": {
+   "verdict": "uninformative (ceiling)",
+   "d": [
+    0.0,
+    0.0
+   ],
+   "heldout_success": {
+    "A0": [
+     5,
+     5
+    ],
+    "A0r": [
+     5,
+     5
+    ],
+    "A1s": [
+     5,
+     5
+    ]
+   },
+   "sessions_with_heldout_routine_runs": 2
+  }
+ },
+ "input_tokens": {
+  "stack_gentle": {
+   "practice": {
+    "A0": [
+     259928,
+     237659
+    ],
+    "A0r": [
+     239477,
+     277555
+    ],
+    "A1s": [
+     278677,
+     171413
+    ]
+   },
+   "heldout": {
+    "A0": [
+     231163,
+     280684
+    ],
+    "A0r": [
+     208717,
+     355117
+    ],
+    "A1s": [
+     168804,
+     175709
+    ]
+   }
+  },
+  "wipe_hard": {
+   "practice": {
+    "A0": [
+     260301,
+     226529
+    ],
+    "A0r": [
+     225902,
+     208717
+    ],
+    "A1s": [
+     232173,
+     229859
+    ]
+   },
+   "heldout": {
+    "A0": [
+     592983,
+     194645
+    ],
+    "A0r": [
+     307768,
+     179229
+    ],
+    "A1s": [
+     155564,
+     135510
+    ]
+   }
+  },
+  "door_latch": {
+   "practice": {
+    "A0": [
+     403288,
+     751987
+    ],
+    "A0r": [
+     2415840,
+     1456313
+    ],
+    "A1s": [
+     512342,
+     926888
+    ]
+   },
+   "heldout": {
+    "A0": [
+     310486,
+     527740
+    ],
+    "A0r": [
+     1219091,
+     433727
+    ],
+    "A1s": [
+     449476,
+     374352
+    ]
+   }
+  }
+ },
+ "post_hoc": {
+  "label": "post hoc (1 of 2); lead only",
+  "what": "held-out input tokens, A1s below both notes arms",
+  "sessions": "5 of 6 (stack 2/2, wipe 2/2, door 1/2)",
+  "against": "A-006 (peg, not at ceiling): 1 of 6; A-005: 4 of 4"
+ },
+ "reading": "Kimi K3.1 Pro solves stack_gentle and wipe_hard every time with or without routines, so these buckets cannot show a success gain; door_latch is near ceiling with no large effect. Routines are built and run on all three buckets."
+}
