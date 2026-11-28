@@ -32,10 +32,12 @@ def loeo_r2(X, y, ep, k, alpha):
     pred = np.zeros_like(y)
     for e in np.unique(ep):
         tr, te = ep != e, ep == e
-        mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-8
-        Z = (X[tr] - mu) / sd
+        mu, sd = X[tr].mean(0), X[tr].std(0)
+        keep = sd > 1e-4                                # drop columns (nearly) constant in the training fold
+        mu, sd, Xa = mu[keep], sd[keep], X[:, keep]
+        Z = (Xa[tr] - mu) / sd
         V = np.linalg.svd(Z, full_matrices=False)[2][: min(k, Z.shape[1])]
-        P, Pt = Z @ V.T, ((X[te] - mu) / sd) @ V.T
+        P, Pt = Z @ V.T, ((Xa[te] - mu) / sd) @ V.T
         w = np.linalg.solve(P.T @ P + alpha * np.eye(P.shape[1]), P.T @ (y[tr] - y[tr].mean()))
         pred[te] = Pt @ w + y[tr].mean()
     return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())

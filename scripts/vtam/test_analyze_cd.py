@@ -86,3 +86,15 @@ def test_probe_known_answers():
     y = z + 0.1 * r.normal(size=n)
     assert loeo_r2(sets["state+fut_tac_late"], y, ep, 8, 1.0) > 0.8 and loeo_r2(sets["state"], y, ep, 8, 1.0) < 0.2
     assert loeo_r2(sets["state+fut_tac_late"], r.normal(size=n), ep, 8, 1.0) < 0.2
+
+
+def test_probe_constant_training_column_does_not_explode():
+    """C-003 first run: a state dimension constant in the training fold but not in the held-out episode blew R2 up to
+    -16000 (division by a near-zero standard deviation). Such columns must be dropped, not amplified."""
+    from probe import loeo_r2
+    r = np.random.default_rng(0)
+    n, ep = 40, np.repeat(np.arange(5), 8)
+    X = r.normal(size=(n, 6))
+    X[:, 0] = np.where(ep == 4, 3.0, 1e-7 * r.normal(size=n))                  # nearly constant except in one episode
+    y = X[:, 1] + 0.1 * r.normal(size=n)
+    assert loeo_r2(X, y, ep, 4, 1.0) > 0.5
