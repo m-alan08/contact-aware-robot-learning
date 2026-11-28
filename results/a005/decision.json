@@ -1,0 +1,129 @@
+{
+ "experiment": "A-005",
+ "source": "analyze_a005.py (sha256 c1f8db003386b76d..., matches the pre-registration) on /workspace/a003/runs/a005; CPU pod f92rg51zskn968 (2 h 4 min, terminated itself); read-out pod xwsxxtxda3vjcd (deleted)",
+ "billed_usd": 16.2,
+ "A": {
+  "verdict": "inconclusive",
+  "saving_vs_A0": [
+   -0.155,
+   0.157,
+   0.162,
+   -1.266
+  ],
+  "arm_spread": [
+   0.055,
+   0.844,
+   1.204,
+   2.649
+  ],
+  "saving_vs_A0r": [
+   -0.094,
+   -4.403,
+   0.62,
+   0.379
+  ],
+  "heldout_diff": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "heldout_success": {
+   "A0": [
+    3,
+    2,
+    1,
+    1
+   ],
+   "A0r": [
+    2,
+    5,
+    2,
+    0
+   ],
+   "A1s": [
+    4,
+    4,
+    3,
+    3
+   ]
+  },
+  "heldout_tokens": {
+   "A0": [
+    245646.0,
+    1511952.0,
+    322107.0,
+    1926562.0
+   ],
+   "A0r": [
+    293237.0,
+    206482.0,
+    1504672.0,
+    1908111.0
+   ],
+   "A1s": [
+    241302.0,
+    184096.0,
+    185366.0,
+    675402.0
+   ]
+  },
+  "sessions_with_heldout_routine_runs": 3,
+  "routine_defs": 26
+ },
+ "B": {
+  "verdict": "contradicts",
+  "false_claim_gain": [
+   0,
+   1,
+   -2,
+   -1
+  ],
+  "arm_spread": [
+   1,
+   1,
+   1,
+   0
+  ],
+  "heldout_diff": [
+   -2,
+   3,
+   1,
+   0
+  ],
+  "false_claims": {
+   "A0": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "A0r": [
+    3,
+    1,
+    1,
+    1
+   ],
+   "B1": [
+    2,
+    1,
+    4,
+    2
+   ]
+  }
+ },
+ "post_hoc": {
+  "label": "post hoc (2 of 2); leads for the next confirmatory run, not results",
+  "heldout_success": {
+   "d_per_session": [
+    1.5,
+    0.5,
+    1.5,
+    2.5
+   ],
+   "note": "d = A1s - mean(A0, A0r); positive in 4 of 4 sessions (one-sided sign test p 0.0625); A1s beats both no-treatment arms in 3 of 4; pooled A1s 14/20, A0 7/20, A0r 9/20"
+  },
+  "heldout_tokens": "A1s below both no-treatment arms in 4 of 4 sessions (185k-675k vs 206k-1.93M)",
+  "counter_evidence": "A-004 (seeds 9175-9179): A1s 0/5 vs A0 1/5 held-out; pooled with A-005, A1s 14/25 vs A0 8/25"
+ }
+}
