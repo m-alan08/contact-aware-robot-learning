@@ -149,6 +149,45 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   CPU pod ($0.96/h). Wall time is measured on a shared pod, so it carries CPU contention; tokens, calls and primitives
   do not.
 
+## C-001 / D-001 pre-registration: VTAM, open loop (2026-11-28, before any GPU run)
+
+- **Model and data:** frozen VTAM stage-2 checkpoints for three task buckets (chip pick-and-place, cucumber peeling,
+  whiteboard wiping), each with a full arm and a latefuse arm (touch skips the world model; no future-tactile tokens).
+  5 analysis episodes per task (3 more held back for validation), 8 windows each, 40 windows per task and arm.
+  Recorded real-robot episodes only: no task-success or recovery claims. Code: [scripts/vtam/](scripts/vtam/).
+- **What is swapped:** rows of the cached world-model buffer that the action expert reads at every layer and step.
+  `fut_tac` = GelSight view, future latent frames (96 tokens per layer); `fut_vis0` = one RGB view's future rows (96,
+  the size-matched control); `fut_vis` = both RGB views' future rows (192); `cur_tac` = GelSight current rows. Rows are
+  not modality-pure (10 of 28 layers attend across views), so results are about row positions in the pathway, not pure
+  touch content.
+- **Conditions** (same sampler noise across conditions within a window, 4 sampler seeds): native; native repeat (GPU
+  determinism); world-model reseed; and per group: donor swap (closest phase, different episode), mean over windows,
+  reseed (that group's rows from the reseeded buffer).
+- **C metric:** per window, RMS over the 54-step chunk of the change in normalized executed dims (6 joints, gripper),
+  median over seeds. Noise floor N: the same quantity between native sampler seeds. Reported raw and as E/N, joints and
+  gripper separately; also smoothness (squared second difference) and the predicted TCP state.
+- **C rule, per task:** *pathway effect present* if the median over windows of E(fut_tac donor)/N exceeds 1 with an
+  episode-bootstrap 95% CI lower bound above 1; *position-specific* if, in addition, E(fut_tac donor) - E(fut_vis0
+  donor) has an episode-bootstrap CI above 0; *absent* if the E/N CI includes 1 with upper bound below 1.5; otherwise
+  inconclusive. Mean and reseed swaps are secondary.
+- **Buckets inside a task (secondary):** windows split by a contact proxy (GelSight image change from the episode's
+  first frame, above vs below the task median; a proxy, not slip) and by gripper state.
+- **D metrics:** median VAE encode, world-model pass, per action step, full call and peak memory (batch 1, bf16, 3
+  warmup + 10 timed repeats, CUDA events) at 10 and 5 action steps; timing-only variants without the tactile view and
+  without future slots; the trained latefuse arm. *Meaningful* if the latefuse arm is at least 20% faster per call than
+  the full arm at 10 steps; *small* if under 10%. 5 vs 10 steps: action change over the noise floor and time saved
+  (diagnostic, not a method claim). Secondary: each arm's open-loop error against recorded actions (7 dims), paired by
+  window; these episodes were probably in training, so this measures fit, not generalization.
+- **Probes (CPU, exploratory):** ridge probes from pooled buffer rows per layer and group to the contact proxy and
+  gripper state a few frames ahead, against current-state and current-tactile baselines, leave-one-episode-out.
+- **Gates:** G0 (chip profile) then G1 (chip intervene) only if pilot matches the upstream pipeline (max abs
+  difference under 0.05, normalized) and the native repeat is stable (under 1e-3). G2 (peel, wipe) after G1 whatever
+  the chip result. Layer-group localization only if the pathway effect is present in 2 or more tasks, tested on the
+  validation episodes against random layer-group controls.
+- **GPU budget:** 2 GPU-h hard cap on one RTX 4090 ($0.89/h). Estimate: G0 0.1 h, G1 0.25 h, G2 0.6 h. The GPU pod
+  runs only during stages; downloads, setup and prompt embedding run on a CPU pod; every run is in
+  `/workspace/out/gpu_ledger.csv`.
+
 ## Track B candidate gap (from calibration trace, not yet confirmed)
 
 Seed 9002: the agent called `search` (slide mode, normal_force 3 N) 3 cm above the block. The search arms when the
