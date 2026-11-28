@@ -20,7 +20,7 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $43.84 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $19.58) | prepaid balance $140.39 to $96.55, before A-006; the 80 GB network volume (about $0.19/day) still holds the raw archives |
+| RunPod total | $62.92 (round 1 $17.91, round 2 $6.02, round 3 $0.33, round 4 $38.66) | prepaid balance $140.39 to $77.47; the 80 GB network volume (about $0.19/day) still holds the raw archives |
 | GPU | about 1.8 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
 | CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
 | Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
@@ -85,20 +85,20 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 | VTAM relies on touch more than on a camera view | Not supported (C-004). Swapping current-touch rows moves the joints 2-3x the noise floor, but swapping the same number of rows of one camera view moves them as much on chip and 2.5-3.7x more on wipe, in every contact phase. Late layers carry most of the effect for every view, not just touch |
 | Removing future-touch computation is a meaningful VTAM speed-up | Not supported: small on all three tasks |
 | Fewer action-denoising steps keep actions within noise | Suggestive only (diagnostic; no closed loop) |
-| Agent-built contact routines reduce acquisition cost | Not shown: rarely adopted by GLM-5.3; one-session lead |
-| A depth-below-surface line reduces false success claims | Not shown with GLM-5.3; the line was mostly not used |
+| Agent-built contact routines reduce acquisition cost or raise test success | Not supported. GLM-5.3 rarely built them and they cost more when it did (A-003). Kimi K3.1 Pro builds and runs them, but neither practice cost (A-005) nor held-out success (A-006, confirmatory) improved |
+| A depth-below-surface line reduces false success claims | Not supported with GLM-5.3 (B-001) or Kimi K3.1 Pro (A-005: fewer in 1 of 4 sessions) |
 | Anything about real robots, closed-loop success, or physical shift (friction, compliance) | Not tested |
 
 ## 5. Continue, revise or stop
 
 | Track | Decision | Why |
 |---|---|---|
-| A routines | Stop with GLM-5.3; with Kimi, confirmatory A-006 running | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance |
+| A routines | Stop | Round 1: rarely adopted. Round 2 (A-003): with success checked after the last step, routines were built (17) but cost more in 3 of 4 sessions; the no-treatment replicate arm varies by up to 90%, so the round-1 lead was arm variance. With Kimi K3.1 Pro: routines are built and run, but A-005's held-out lead did not replicate on 6 fresh sessions (A-006 contradicts: 10/30 vs 15/30 and 7/30) |
 | B contact evidence | Stop | No effect with GLM-5.3. With Kimi K3.1 Pro and replicate arms (A-005), B1 did not reduce false success claims (fewer in 1 of 4 sessions): contradicts |
 | C interpretability | Stop the touch-specific angle (open loop) | Neither predicted future touch (C-001) nor current touch (C-004) moves VTAM's actions more than a same-size camera swap. Only a closed-loop test with touch-dependent outcomes could still change this |
 | D efficiency | Stop the future-touch angle | Small speed share; the action expert dominates. D-002: 3 action steps stay within sampler noise on chip and wipe (about 55% faster per call), a known lever that needs closed-loop validation |
 
-## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility)
+## Rounds 2-4 (after the report above, same rules; C-003 exploratory, A-004 feasibility, A-006 confirmatory)
 
 | ID | Question | Result |
 |---|---|---|
@@ -115,6 +115,8 @@ the pre-registered rule. 5 instead of 10 action steps is 39-41% faster and moves
 
 | A-005 | Routines (A) and surface line (B) with Kimi K3.1 Pro and replicate arms (peg bucket, 4 sessions) | Pre-registered: A inconclusive (practice-token arm spread 6-265%), B contradicts. Post hoc lead: A1s held-out success 14/20 vs 7/20 and 9/20 for the two notes-only arms; A1s held-out tokens lowest in 4 of 4 sessions. [results/a005/](results/a005/) |
 
+| A-006 (confirmatory) | Do routines raise held-out success with Kimi? (6 fresh sessions; primary pre-registered from the A-005 lead) | Contradicts: d = A1s - notes mean = 0.5, -2, 1, 1, -1, -0.5 (mean -0.17, p 0.64). Held-out 10/30 vs 15/30 and 7/30. The two identical notes arms differed by 15 vs 7. [results/a006/](results/a006/) |
+
 Main methodological lesson: with one arm per condition and 2-4 sessions, agent cost comparisons are dominated by
 arm-to-arm variance; future agent experiments need replicate arms or many more sessions.
 
@@ -123,8 +125,8 @@ arm-to-arm variance; future agent experiments need replicate arms or many more s
 1. C and D in closed loop: VTAM in a simulator where touch decides the outcome (slip, insertion force), with touch and
    same-size camera ablations. UniVTAC configs are unreleased; this needs the authors' release or a port. Open-loop
    tests on these checkpoints are exhausted.
-2. A with Kimi K3.1 Pro: A-006 (running) confirms or rejects A-005's lead on 6 fresh sessions. If confirmed, test
-   other task buckets (stack, wipe, door) the same way.
+2. A and B are stopped with both agent models. Any future agent-memory study needs far more sessions per arm: two
+   identical notes-only Kimi arms differed by 15 vs 7 held-out successes out of 30 (A-006).
 3. Before more peel runs: verify that `peel_tcp_in_state_lerobot` matches the checkpoint's training episodes.
 
 Every touch-pathway comparison needs a same-size control from another modality: C-002's "late layers carry the touch
