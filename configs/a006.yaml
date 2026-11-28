@@ -1,0 +1,13 @@
+# A-006 (confirmatory): do routines (A1s) raise held-out success with Kimi K3.1 Pro? Fresh seeds; arms A0, A0r, A1s.
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [peg_in_hole_hard_ood]
+sessions:
+  - {practice: [9220, 9221, 9222, 9223, 9224], heldout: [9225, 9226, 9227, 9228, 9229]}
+  - {practice: [9230, 9231, 9232, 9233, 9234], heldout: [9235, 9236, 9237, 9238, 9239]}
+  - {practice: [9240, 9241, 9242, 9243, 9244], heldout: [9245, 9246, 9247, 9248, 9249]}
+  - {practice: [9250, 9251, 9252, 9253, 9254], heldout: [9255, 9256, 9257, 9258, 9259]}
+  - {practice: [9260, 9261, 9262, 9263, 9264], heldout: [9265, 9266, 9267, 9268, 9269]}
+  - {practice: [9270, 9271, 9272, 9273, 9274], heldout: [9275, 9276, 9277, 9278, 9279]}
