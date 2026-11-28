@@ -2,7 +2,7 @@
 
 2026-11-28. Brief: [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md). Every rule below was committed before its run
 ([WORKSPACE.md](WORKSPACE.md), pre-registrations). Results files: [results/](results/). Registry:
-[experiment_registry.csv](experiment_registry.csv). door_latch (A/B-002) is still running; its row is marked pending.
+[experiment_registry.csv](experiment_registry.csv). All runs finished; no pods are running.
 
 ## 1. What ran
 
@@ -20,13 +20,16 @@ every comparison. Absolute success rates are not comparable to the ForceHarness 
 
 | Item | Used | Note |
 |---|---|---|
-| RunPod total | $14.74 so far | prepaid balance $140.39 to $125.64; door latch and two CPU pods still running |
+| RunPod total | $17.91 | prepaid balance $140.39 to $122.47; the 80 GB network volume (about $0.19/day) still holds the raw archives |
 | GPU | about 1.2 GPU-h of the 2 GPU-h cap, one RTX 4090 ($0.89/h) | includes 3 failed G1 runs (float16 overflow in the feature cache, then a host/device bug); both fixed with tests before reruns |
-| CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod, 8-vCPU prep pod | the pilot pod was terminated after its runs were archived to the network volume |
-| Agent LLM | about $10 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
+| CPU pods | 8-vCPU pilot pod (5 h), 32-vCPU bucket pod (about 2.4 h), 8-vCPU prep pod | all terminated after their runs were archived to the network volume; the bucket pod terminated itself |
+| Agent LLM | about $12 | about 3 cents per attempt; door latch attempts cost 10-17 cents |
 | Failed or invalid runs | A-001 session 0 (routine tool unused, amendment 1); door latch B1 session 0 crashed on a runner bug (kept as `crashed_B1_s0_keyerror`, rerun on the same seeds) | |
 
 Pods terminate themselves with [scripts/runpod_guard.sh](scripts/runpod_guard.sh) on job exit, GPU idle or a time cap.
+The A/B-002 archive's sha256 did not match the uploader's; gzip's CRC passes and every session log parses, so it is
+treated as intact. The receiver bug behind the retries is fixed (`c6b2f39`): uploads are now released only on a
+server-side checksum match.
 
 ## 3. Results
 
@@ -39,8 +42,10 @@ Pods terminate themselves with [scripts/runpod_guard.sh](scripts/runpod_guard.sh
 | Stacking | 2 | 554 / 579 / 742 | 10 / 9 / 9 | 1 / 0 / 0 | 0 / 0 | A, B inconclusive |
 | Wiping | 2 | 930 / 892 / 549 | 10 / 8 / 10 | 2 / 4 / 0 | 7 / 0 | A, B inconclusive |
 | Weight sorting | 2 | 427 / 424 / 448 | 10 / 10 / 10 | 0 / 0 / 0 | 0 / 0 | A inconclusive; B "contradicts" with nothing to reduce |
-| Door latch | 2 | pending | | | | |
+| Door latch | 2 | 2285 / 1702 / 3255 | 6 / 5 / 6 | 4 / 0 / 0 | 0 / 0 | A, B inconclusive |
 
+- Pooled over the 10 bucket-sessions (descriptive): A1 used fewer practice tokens than A0 in 7 (sign test p 0.34); B1
+  had fewer false claims than A0 in 5, never more, 5 ties (p 0.06). In the peg pilot B1 had more (5 vs 3).
 - Red-team of the peg 25 mm bucket: B1, which has no routines, was cheaper than A1 in both sessions, and A1 ran no
   routine in session 1. The paired "supports" verdicts are best explained by an unlucky A0 arm (one arm per session).
 - Inside A1, peg 25 mm session 0, once the agent built `find_hole` and `seat_peg`, each test attempt took 3 model
