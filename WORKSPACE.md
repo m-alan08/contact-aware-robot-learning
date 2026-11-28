@@ -10,7 +10,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 |---|---|---|---|---|
 | A routines vs memory | done; stop with this model | 2026-11-28 | A-003 contradicts: routines cost more; no-treatment arm spread up to 90% | - |
 | B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
-| C VTAM interpretability | done | 2026-11-28 | future-touch rows never beat a same-size camera swap; gripper never responds; current touch matters (chip, wipe) | - |
+| C VTAM interpretability | done | 2026-11-28 | future-touch rows unused beyond camera rows; current touch read mainly from late layers 19-27 (C-002) | - |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
 ## Where things are
@@ -238,6 +238,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 07:28 UTC: **C-002 done** ([results/cd/c2_localize.json](results/cd/c2_localize.json)): on held-back episodes the
+  current-touch effect replicates (chip 2.98x, wipe 2.51x the noise floor) and the late world-model layers 19-27 carry
+  most of it (share 0.78 and 0.80, above every random 9-layer group); early layers little. GPU pod terminated itself
+  after 21 min. Totals: RunPod $24.26, GPU about 1.6 h of 2. list-pods empty.
 - 2026-11-28 07:05 UTC: **A-003 done: contradicts** ([results/a003/](results/a003/)). Routines (success judged after the last
   step) were built (17) but A1s used more practice tokens than A0 in 3 of 4 sessions and more held-out tokens in 3 of 4;
   the no-treatment replicate A0r differed from A0 by 2-90%, so round 1's peg-25mm lead was arm variance. All pods
