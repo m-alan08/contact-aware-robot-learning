@@ -2,7 +2,7 @@
 
 C-001 / D-001 on VTAM (open loop, RTX 4090, bf16). `chip_summary.json` is the output of
 `scripts/vtam/analyze_cd.py` (sha256 of the computing code `3ae680ba...`; serialization fix `453a2d9`) on chip: the full
-arm's interventions (40 windows) and both arms' timing. `chip_both_arms.json` adds the latefuse arm's interventions (compact: [median, CI low, CI high]). `peel_both_arms.json`: cucumber peeling (lower confidence, see its `caution`). Wipe is pending.
+arm's interventions (40 windows) and both arms' timing. `chip_both_arms.json` adds the latefuse arm's interventions (compact: [median, CI low, CI high]). `peel_both_arms.json`: cucumber peeling (lower confidence, see its `caution`). `wipe_both_arms.json`: whiteboard wiping.
 
 - C-001 chip, pre-registered verdicts: joints `inconclusive` (future-touch donor 0.97x the sampler noise floor,
   95% CI [0.66, 1.63]; the size-matched one-camera swap moves joints more, difference CI [-0.053, -0.023]); gripper
@@ -17,3 +17,10 @@ Raw arrays (actions.npz, feats.npz, windows.npz, profile.json) stay on RunPod vo
 - Peel, pre-registered verdicts: joints `absent` (future-touch donor 0.68x [0.45, 0.92]), gripper `absent`
   (0.31x). D: `small` (latefuse 2.8% faster). Caution: open-loop joint error 0.20 rad (chip 0.0078) and every swap,
   camera rows included, stays below sampler noise; the dataset used may not be the checkpoint's training data.
+- Wipe, pre-registered verdicts: joints `present, not specific to tactile rows` (future-touch donor 1.83x [1.57,
+  1.95]; the size-matched one-camera swap 4.64x, difference CI [-0.147, -0.124]); gripper `absent` (0.68x). Current
+  touch 2.09x. D: `small` (latefuse 8.2% faster). Latefuse ignores touch (0.14x) and fits recorded joints and gripper
+  better. Open-loop joint error 0.0076 rad, like chip.
+- Across chip, peel and wipe: future-touch rows never move actions more than a same-size future-camera swap, the
+  gripper never responds to them, and only wipe clears the noise floor. The localization gate (effect present in 2+
+  tasks) is not met, so no layer-level GPU stage was run.
