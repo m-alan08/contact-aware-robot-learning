@@ -18,6 +18,41 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-28, verified (VTAM paper, Table 8: one L40S, bf16, batch 1): 10 action steps take 588 ms eager and 145 ms
+  compiled; the real robot uses 5 steps at 141 ms per chunk; Fast-WAM is 127 ms compiled. Trained on 4 A100s, batch 16
+  per GPU. **Caveat on our D-001/D-002:** our timings were eager (call = 53 + 18.9 x steps ms on a 4090, fitting 242 ms
+  at 10 and 110 ms at 3). How much fewer steps save after compilation is unmeasured, and compilation (about 4x in the
+  paper) is the larger training-free lever, one the authors already use.
+- 2026-11-28, verified (arXiv API): two different 2026 papers are titled Faster-WAM. 2608.02365 ("Do World Action
+  Models Need Deep Action Modules?", one-layer action expert) and 2608.04404 ("Efficient Inference-Time Future
+  Conditioning", the one in RESEARCH_BRIEF.md). Correction: the "3.7-3.8x faster than Fast-WAM" figure on the results
+  page came from a search summary; the 2608.02365 abstract says only "substantially lower inference latency".
+- 2026-11-28, verified (abstract): SnapFlow (2604.05656) distills pi0.5 to one action step, about 3.3x lower batch-one
+  latency. pi0.5's action expert is about 78% of its call, like VTAM's (the share is from a fetched summary).
+- 2026-11-28, verified (VTAM config): VTAM samples flow time uniformly in training (`flow_weighting_scheme: none`).
+  Open: Let It Be Simple (2606.05737, abstract) links uniform training and long chunks to weak one-step decoding, which
+  may explain our 1-step drift (2.9x the noise floor). Untested on VTAM.
+- 2026-11-28, open (code read, not profiled): the action expert gets the cached world-model features as
+  `encoder_hidden_states` at every Euler step, so their key and value projections are likely recomputed each step.
+  Precomputing them once per call would be exact; estimated 4-9% at 10 steps.
+- 2026-11-28, abstract or partial: in tactile WAMs, only one-step shortcuts without step ablations (FBI, Agile-WAM) and
+  step caching (Dream-Tac: 1109 to 619 ms, equal success on one task) were found. Consistency, MeanFlow or reflow
+  distillation and real-time-chunking-style async execution were not found in any tactile WAM.
+- 2026-11-28, verified (arXiv API): the ForceHarness paper is 2611.21099. From its fetched full text: it varied whether
+  force is shown, how it is rendered, the model, and one program vs turn-by-turn calls. It never varied memory across
+  episodes, number of practice attempts, verification tools, or exploratory routines; every episode is zero-shot. On
+  peg, a one-shot program with force scored 0/5 vs 2/5 turn-by-turn.
+- 2026-11-28, verified (our numbers): identical arms at 15/30 vs 7/30 give Fisher p = 0.06. Open estimate: a 20-point
+  effect needs about 28-43 five-attempt sessions per arm, or about 57-77 paired sessions on shared seeds.
+- 2026-11-28, abstract: an external verifier helps where self-critique does not (2402.08115; Code-as-Monitor, AHA).
+  That fits B-001, where the agent claimed success while the depth line said the peg was not in. Haptic exploration
+  that picks the next probe by expected information needs fewer movements (Fishel and Loeb: 95.4% with a median of 5
+  vs 84.1% with 8 for random choice). No LLM-agent paper found picks probes this way.
+- 2026-11-28, verified (`claude --help`): `--bare` authenticates only with `ANTHROPIC_API_KEY`, never the
+  subscription. Without `--bare`, `claude -p` loads CLAUDE.md, hooks and plugins, so an agent run needs a clean
+  config, with Bash and Read disabled so the agent cannot read the simulator or `ContactReport.truth`. Open: whether
+  `claude -p` still draws only on subscription limits. A May 2026 plan to bill it separately from June 15 was reported;
+  Anthropic's support article (15036540) reportedly paused it. Check the article before planning runs.
 - 2026-11-28, verified (VTAM code, `experiments/eval_xarm.py`): VTAM's real-robot loop is synchronous. Each call is
   followed by 30 predicted actions at 30 Hz (`exec_step` 30), so touch is read about once per second. The script already
   has a GelSight optical-flow force estimator. Touch reaction time, not call latency, is the open lever: a cache-and-refresh
