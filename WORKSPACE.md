@@ -10,7 +10,7 @@ the Log when you change anything. Branch: `direction/low-compute-tactile`.
 |---|---|---|---|---|
 | A routines vs memory | done; stop with this model | 2026-11-28 | A-003 contradicts: routines cost more; no-treatment arm spread up to 90% | - |
 | B contact evidence | done; stop with this model | 2026-11-28 | B-001 contradicts; buckets inconclusive; pooled 5 fewer / 0 more false claims (p 0.06) | - |
-| C VTAM interpretability | running C-004 | 2026-11-28 | future-touch rows unused beyond camera rows; current touch read mainly from late layers 19-27 (C-002); C-004 tests whether that is touch-specific | - |
+| C VTAM interpretability | done (stop touch-specific angle, open loop) | 2026-11-28 | neither future touch (C-001) nor current touch (C-004) moves actions more than a same-size camera swap; late layers carry every view | user: closed-loop sim? |
 | D VTAM efficiency | done | 2026-11-28 | future touch small on all 3 tasks; D-002: 3 action steps within noise, ~55% faster (open loop) | - |
 
 ## Where things are
@@ -267,6 +267,12 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-28 07:58 UTC: **C-004 done** ([results/cd/c4_specific.json](results/cd/c4_specific.json)): the current-touch
+  effect is not touch-specific. Joints, x floor: chip touch 3.05 vs cameras 3.73 / 2.21; wipe touch 2.17 vs cameras
+  8.08 / 5.54. Touch's own effect replicates C-001/C-002 (chip 2.5-3.0, wipe 2.1-2.5). Late layers carry most of every
+  view's effect (0.65-0.86), so C-002's late-layer result is about current views in general. Post hoc (2 of 2): donor
+  swaps change each view's rows by similar amounts; no contact phase where touch beats the cameras. GPU pod
+  dyeksphulimtxb ran 11 min and terminated itself; two CPU read-out pods deleted. GPU about 1.8 of 2 h. list-pods empty.
 - 2026-11-28 07:45 UTC: **C-003 done (exploratory)** ([results/cd/c3_probes.json](results/cd/c3_probes.json)): future-touch
   rows predict the GelSight change 0.9 s ahead on chip (R2 gain +0.99 over state) but no better than current-touch rows
   (+1.14). Two earlier probe runs were invalid (per-fold scaling blew up on low-spread columns; fixed in b2011a1 and
