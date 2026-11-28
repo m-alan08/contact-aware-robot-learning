@@ -1,0 +1,9 @@
+# A-003: routines (A1s: success judged after the last step) vs notes (A0) on the bucket where routines were adopted,
+# with a replicate A0 arm (A0r) to measure arm-to-arm variance. Protocol, model, prices and budget from the base config.
+base: a001.yaml
+tasks: [peg_in_hole_hard_ood]
+sessions:
+  - {practice: [9130, 9131, 9132, 9133, 9134], heldout: [9135, 9136, 9137, 9138, 9139]}
+  - {practice: [9140, 9141, 9142, 9143, 9144], heldout: [9145, 9146, 9147, 9148, 9149]}
+  - {practice: [9150, 9151, 9152, 9153, 9154], heldout: [9155, 9156, 9157, 9158, 9159]}
+  - {practice: [9160, 9161, 9162, 9163, 9164], heldout: [9165, 9166, 9167, 9168, 9169]}

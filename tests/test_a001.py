@@ -250,3 +250,24 @@ def test_a0r_matches_a0_and_a1s_describes_its_rule(tmp_path):
     assert a0r.system_prompt() == a0.system_prompt() and [t["name"] for t in a0r.tools] == [t["name"] for t in a0.tools]
     desc = {t["name"]: t["description"] for t in episode(tmp_path, cond="A1s").tools}["define_routine"]
     assert "after the last step it succeeds if all success_if hold" in desc and desc != rt.DEFINE_SCHEMA["description"]
+
+
+def _ps3(tok_a0r, tok_a1s, ho_a1s, runs):
+    rows = []
+    for s in range(4):
+        for c, t, ho, rr in (("A0", 1000, 4, 0), ("A0r", tok_a0r, 4, 0), ("A1s", tok_a1s, ho_a1s, runs)):
+            rows.append((s, c, 0, ho, t, 40, 1, rr))
+    p = _ps(rows)
+    p["heldout_tokens_in"] = 100
+    return p
+
+
+def test_a003_rule_known_answers():
+    from analyze_a003 import decide
+    assert decide(_ps3(1050, 600, 4, 2))["verdict"] == "supports"           # 40% saving, arm spread 5%, routines used
+    assert decide(_ps3(1500, 600, 4, 2))["verdict"] == "inconclusive"       # saving smaller than the arm spread (50%)
+    assert decide(_ps3(1050, 600, 4, 0))["verdict"] == "inconclusive"       # cheaper but routines never ran in test
+    assert decide(_ps3(1050, 1100, 4, 2))["verdict"] == "contradicts"       # not cheaper
+    assert decide(_ps3(1050, 600, 2, 2))["verdict"] == "contradicts"        # test success 2 lower
+    d = decide(_ps3(1050, 600, 4, 2))
+    assert d["arm_spread"] == [0.05] * 4 and d["saving_vs_A0"] == [0.4] * 4
