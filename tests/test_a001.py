@@ -288,3 +288,25 @@ def test_a005_b_rule_known_answers():
     assert b_decide(_ps5(4, 4, 3))["verdict"] == "contradicts"      # no fewer false claims
     assert b_decide(_ps5(4, 1, 1))["verdict"] == "contradicts"      # held-out success 2 lower
     assert b_decide(_ps5(4, 1, 3))["false_claim_gain"] == [3] * 4
+
+
+def _ps6(ho_a1s, ho_a0=(2,) * 6, ho_a0r=(2,) * 6):
+    rows = []
+    for s in range(6):
+        for c, ho in (("A0", ho_a0[s]), ("A0r", ho_a0r[s]), ("A1s", ho_a1s[s])):
+            rows.append((s, c, 1, ho, 1000, 40, 1, 1))
+    p = _ps(rows)
+    p["heldout_tokens_in"] = [100 if c == "A1s" else 200 for c in p.cond]
+    return p
+
+
+def test_a006_rule_known_answers():
+    from analyze_a006 import decide, signed_rank_p
+    assert decide(_ps6((3,) * 6))["verdict"] == "supports"                    # +1 in every session
+    assert decide(_ps6((3, 3, 3, 3, 3, 2)))["verdict"] == "inconclusive"      # 5 of 6 positive but mean 0.83 < 1
+    assert decide(_ps6((4, 4, 3, 3, 3, 2)))["verdict"] == "supports"          # 5 of 6 positive, mean 1.17
+    assert decide(_ps6((4, 4, 4, 2, 2, 2)))["verdict"] == "inconclusive"      # mean 1 but only 3 sessions positive
+    assert decide(_ps6((2,) * 6))["verdict"] == "contradicts"                 # no difference
+    assert decide(_ps6((2,) * 6, ho_a0=(1,) * 6, ho_a0r=(3,) * 6))["verdict"] == "contradicts"   # equals the arms' mean
+    assert abs(signed_rank_p([1, 1, 1, 1, 1, 1]) - 1 / 64) < 1e-12 and signed_rank_p([-1, -1]) == 1.0
+    assert decide(_ps6((3,) * 6))["heldout_tokens_below_both"] == 6
