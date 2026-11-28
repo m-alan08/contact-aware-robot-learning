@@ -101,6 +101,27 @@ Code: [scripts/forceharness/](scripts/forceharness/) (`routines.py`, `session.py
   If A1 still adopts no routine, that non-adoption is the result and Track A stops with this model. Analysis
   `analyze_a001.py --pilot 1 2 3`, frozen at sha256 `5f11c0457aebe94d...` before sessions 1-3.
 
+## B-001 pre-registration (2026-11-28, before any B1 session; A0 pilot results not yet read)
+
+- **Gap (from 23 recorded A0/A1 attempts, CPU):** search/insert report `dropped`/`seated` relative to their own start,
+  so a free-air descent reads like insertion. 4 of 5 A0 failures were released after a free-air `seated` and claimed
+  success; 4 A0 "successes" were lucky drops (released above an aligned hole, true depth before release -10 to -30 mm).
+  The tool heights needed to see this are in the results but have to be compared across primitives by hand.
+- **B1 (presentation only; sensing, control, tools unchanged):** every primitive result gets one line, e.g.
+  `surface reference: tool ends 17 mm ABOVE the highest surface touched from above (tool z 0.900 m, during search, 4
+  primitives ago)` ([evidence.py](scripts/forceharness/evidence.py)). Built from contact_start positions already in
+  the reports. Replay check: inserted attempts read 30-31 mm below; not-inserted ones read -17 to +25 mm.
+  CPU tests: correctness, no truth input, < 140 characters, highest-contact time alignment, no-contact case, A0 output
+  byte-identical to ForceHarness. The first design (most recent contact) failed the replay check and was dropped.
+- **Comparison:** B0 = the A0 arms of A-001 sessions 1-3 (same code path and seeds; shared, not rerun). B1 = A0 + the
+  line, sessions 1-3, same seeds. Track A and B are not combined.
+- **Primary:** false success claims (claimed and failed, out of 10 per session) and held-out successes (out of 5).
+  **Graded secondary** (binary success counts lucky drops): attempts truly inserted before release (ground truth, for
+  evaluation only). Other secondary: practice cost, primitives per practice success.
+- **Rule (descriptive, n = 3):** *supports* if B1 has fewer false claims than B0 in at least 2 of 3 sessions and at
+  least 3 fewer in total, and held-out success is never 2 or more below B0; *contradicts* if total false claims are
+  not lower, or held-out success is 2 or more below B0 in 2 sessions; otherwise *inconclusive*.
+
 ## Track B candidate gap (from calibration trace, not yet confirmed)
 
 Seed 9002: the agent called `search` (slide mode, normal_force 3 N) 3 cm above the block. The search arms when the
