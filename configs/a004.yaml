@@ -1,0 +1,9 @@
+# A-004 (feasibility calibration, no claim): does a stronger agent model behave differently on the peg bucket?
+# One session each of A0, A1s and B1 with Kimi K3.1 Pro (RunPod public endpoint moonshot-kimi). Protocol from the base.
+base: a001.yaml
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28; no cached price listed)
+budget_usd_per_session: 8.0
+tasks: [peg_in_hole_hard_ood]
+sessions:
+  - {practice: [9170, 9171, 9172, 9173, 9174], heldout: [9175, 9176, 9177, 9178, 9179]}
