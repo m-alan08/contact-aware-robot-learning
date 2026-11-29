@@ -18,6 +18,11 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-28, verified (arXiv HTML): a ready-made trigger signal for touch-triggered calls (#11). Dream-Tac 2606.08737
+  computes tactile change as the mean absolute pixel difference between consecutive fingertip frames, divided by 255
+  (median 1.73e-3, 90th percentile 6.08e-3 over 874 Peel Cucumber steps). It uses this only to scale an attention
+  bias, not to decide when to call the model. FA-RDP's switch (multi-step before contact, one-step after) runs in the
+  same direction as #11's touch-gated step count, but it decides from vision and proprioception.
 - 2026-11-28, verified (Hugging Face and arXiv APIs): N0-TWAM (2607.23783) is the only tactile WAM with public UniVTAC
   checkpoints: `NeoteAI/n0-twam-univtac-absee`, `n0-twam-univtac-delta` and `n0-twam-task-specific`, all public,
   ungated and Apache-2.0. It fully denoises future frames, so its step counts (`num_inference_steps`,
@@ -40,8 +45,9 @@ proposed work is tracked as GitHub issues using the experiment template.
   Conditioning", the one in RESEARCH_BRIEF.md). 2608.02365's full text reports 3.7-3.8x lower latency than Fast-WAM
   (196.0 vs 52.0 ms on LIBERO, 196.8 vs 53.2 ms on RoboTwin; checked in the arXiv HTML), though its abstract says only
   "substantially lower". Correction: an earlier version of this entry said the figure came only from a search summary.
-- 2026-11-28, verified (abstract): SnapFlow (2604.05656) distills pi0.5 to one action step, about 3.3x lower batch-one
-  latency. pi0.5's action expert is about 78% of its call, like VTAM's (the share is from a fetched summary).
+- 2026-11-28, verified (arXiv HTML, Appendix G, Table 8): SnapFlow (2604.05656) distills pi0.5 to one action step,
+  3.38x lower batch-one latency on an A800 (274 to 81.0 ms), with LIBERO success 98.75% vs 97.75% for the 10-step
+  teacher. pi0.5's 10-step action expert is 214 of 274 ms (78%), about 23 ms per step, like VTAM's.
 - 2026-11-28, verified (VTAM config): VTAM samples flow time uniformly in training (`flow_weighting_scheme: none`).
   Open: Let It Be Simple (2606.05737, abstract) links uniform training and long chunks to weak one-step decoding, which
   may explain our 1-step drift (2.9x the noise floor). Untested on VTAM.
@@ -52,10 +58,15 @@ proposed work is tracked as GitHub issues using the experiment template.
   - The deploy loop's rolling buffer adds one new frame per view each call (`eval_xarm.py` lines 333-339), yet all 12
     memory images are VAE-encoded every call. Caching the 9 repeats saves an estimated 9-13 of the VAE's 18 ms.
 - 2026-11-28, open (FLOP estimate, not profiled): an action step is about 115 GFLOP (1-2 ms of GPU work) but takes about
-  19 ms eager, so the action expert looks launch-bound. pi0.5 on a 4090 goes from about 19 to 2.3 ms per step with
-  compilation and CUDA graphs (2611.06710, fetched summary). The world-model pass looks compute-bound: it scales with
+  19 ms eager, so the action expert looks launch-bound. The world-model pass looks compute-bound: it scales with
   rows (35 ms at 864, 26 ms at 576). That is why token pruning, merging or resolution changes save at most about 9 ms
-  (4-7%) before compiling. Unexplained: the paper's 588 ms eager on an L40S vs our 242-260 ms on a 4090.
+  (4-7%) before compiling.
+  - Verified (2611.06710, Table 4, RTX 4090, eager / compiled with CUDA graphs): pi0.5 takes 19 / 2.3 ms per step and
+    61 / 32 ms outside the loop; GR00T N1.7's DiT action loop 27 / 8.3 ms per step. The paper states that compiling
+    "reduces the slope for pi0.5 and SmolVLA, leaving less time to save by removing steps".
+  - Open estimate: if VTAM compiles like these, its 10-to-3-step saving falls from 55% eager to about 30-40%.
+  - Partly explained: VTAM's 588 ms (Table 8) is on UniVTAC observations, averaged over eight UniVTAC task models,
+    not the xArm chip/wipe models we profiled at 242-260 ms. Whether the inputs differ in size is unchecked.
 - 2026-11-28, verified (arXiv HTML, Table A3): Faster-WAM 2608.04404 (not 2608.02365, as first written here) has the
   action expert interact with the world model only every few layers: 339.00 ms dense vs 252.95 ms sparse, average success
   69.78% vs 73.57%. For VTAM this needs retraining; late layers 19-27 carry about 80%
@@ -63,8 +74,10 @@ proposed work is tracked as GitHub issues using the experiment template.
   expert from Wan-2.2-5B with no success loss (98 ms per chunk on a 4090). No tactile WAM found varies layer skipping,
   memory-frame count, resolution, quantization or world-model distillation. DexTacWAM merges 5 fingertip latents into 1
   (1.29x); TacDyn-WAM pools tactile tokens to 10 per sensor. No paper prunes patches within a GelSight image.
-- 2026-11-28, abstract or partial: in tactile WAMs, only one-step shortcuts without step ablations (FBI, Agile-WAM) and
-  step caching (Dream-Tac: 1109 to 619 ms, equal success on one task) were found. Consistency, MeanFlow or reflow
+- 2026-11-28, partial: in tactile WAMs, only one-step shortcuts without step ablations (FBI, Agile-WAM; summaries) and
+  step caching were found. Dream-Tac's cache cuts effective denoising steps from 10 to 2: 1109 to 619 ms, 85% success
+  in both, one task (Peel Cucumber; verified, arXiv HTML section 4.3). The GPU for those figures is not stated; the
+  paper's "5 Hz on an A800" at 10 steps does not match 1109 ms. Consistency, MeanFlow or reflow
   distillation and real-time-chunking-style async execution were not found in any tactile WAM.
 - 2026-11-28, verified (arXiv API): the ForceHarness paper is 2611.21099. From its fetched full text: it varied whether
   force is shown, how it is rendered, the model, and one program vs turn-by-turn calls. It never varied memory across
@@ -89,11 +102,12 @@ proposed work is tracked as GitHub issues using the experiment template.
 - 2026-11-28, verified (OmniVTA 2603.19201, arXiv HTML): the closest analog to VTAM. It is a visuo-tactile world model
   plus a 60 Hz reflex controller that corrects the gap between predicted and observed touch. On an RTX 4090D the slow
   policy takes 230 ms (480 ms with video generation) and the fast policy 3.5 ms. Code not released.
-- 2026-11-28, abstract or partial (fetched summaries): every GelSight-type fast loop found reads a low-dimensional marker
-  or flow summary, not raw images (RDP 2503.02881, VLA-Touch 2507.17294, OmniVTA). Force-only dual-rate designs report
-  large closed-loop gains (ForceWAM 2610.18852: 85-95% vs Fast-WAM 10-65%; FA-RDP 2607.28596: 81.7% vs 51.7%; ImplicitRDP
-  2512.10946). FA-RDP's switch from multi-step to one-step sampling is the only adaptive-compute design found, and it
-  switches on vision and proprioception, not touch.
+- 2026-11-28, partial: every GelSight-type fast loop found reads a low-dimensional marker or flow summary, not raw
+  images (RDP 2503.02881, VLA-Touch 2507.17294, OmniVTA; summaries). Force-only dual-rate designs report large
+  closed-loop gains (verified, arXiv HTML): ForceWAM 2610.18852 reaches 85-95% against 10-65% for Fast-WAM (Table 1, 20
+  trials per cell); FA-RDP 2607.28596 reaches 81.7% against 51.7% for ImplicitRDP, the best baseline. FA-RDP's switch
+  from multi-step sampling before contact to one-step after is the only adaptive-compute design found. It switches on
+  "slow visual-proprioceptive tokens", not force, and beats its always-one-step policy 81.7% vs 61.7%.
 - 2026-11-28, open (none found, search not exhaustive): no paper re-calls the expensive model when touch changes, or
   sets the number of denoising steps from touch. Both can be tried on VTAM: touch-triggered calls (open loop on
   released episodes at equal call counts), and 10 steps off contact vs 3 in contact.
@@ -104,10 +118,14 @@ proposed work is tracked as GitHub issues using the experiment template.
   the action expert's attention share on touch at layer 25 is 0.26 in contact vs 0.22 outside, and 0.21 vs 0.20
   without the proxy, below an even third across three views. So touch acting like one more camera is expected; the
   proxy loss is what keeps it in use. The paper also reports VTAM on eight UniVTAC tasks (configs unreleased).
-- 2026-11-28, abstract (fetched summaries, numbers not yet checked in the PDFs): structured touch inputs beat raw
-  tactile RGB in four controlled comparisons by about 7-20 points (TacDyn-WAM 2610.00638: 81.5 vs 62.0 with a video
-  VAE; ContactWorld 2606.13877; ViTacMotor 2606.29941; RDP 2503.02881). Training-objective and attention changes give
-  larger and more consistent gains: an auxiliary force target, or a contact-gated attention bias (Dream-Tac 74.2 to 83.3).
+- 2026-11-28, partial: structured touch beats raw tactile RGB as an input in three comparisons (ContactWorld
+  2606.13877, ViTacMotor 2606.29941, RDP 2503.02881; summaries). Training-objective and attention changes give larger
+  and more consistent gains (verified, arXiv HTML):
+  - TacDyn-WAM 2610.00638 predicts future touch as TacRep features and scores 81.5 on UniVTAC. Predicting Cosmos-VAE
+    latents instead scores 62.0, 5.9 points below predicting no touch at all (67.9). VTAM predicts future touch in a
+    video-VAE latent. Correction: this entry first called the 62.0 a raw-input result; it is a prediction-target result.
+  - Dream-Tac 2606.08737: adding touch lifts a visual WAM from 51.7 to 74.2; its contact-gated attention bias lifts
+    74.2 to 83.3.
   No tactile WAM found ablates difference images, markers vs image, tactile frame rate or tactile tokens per frame
   against success.
 - 2026-11-28, open: the touch view is 288 of the world model's 864 tokens per call (6 frames x 48 patches: 4 memory,
