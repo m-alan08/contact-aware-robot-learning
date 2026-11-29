@@ -1,0 +1,917 @@
+{
+ "arms": {
+  "slip_transport/H_friction_cone": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.009,
+   "max_slip_mm_med": 2.98,
+   "fires_per_ep": 3.0,
+   "false_per_fire": 0.5,
+   "false_per_min": 3.256,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 27.7,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/P0_none": {
+   "n": 8,
+   "success": 0.5,
+   "success_ci": [
+    0.125,
+    0.875
+   ],
+   "drops_per_ep": 2.5,
+   "crushed": 0.0,
+   "damage_mean": 0.003,
+   "max_slip_mm_med": 6.05,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 39.1,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/P_invoked": {
+   "n": 8,
+   "success": 0.5,
+   "success_ci": [
+    0.125,
+    0.875
+   ],
+   "drops_per_ep": 2.5,
+   "crushed": 0.0,
+   "damage_mean": 0.003,
+   "max_slip_mm_med": 5.08,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 39.1,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/P_safe": {
+   "n": 8,
+   "success": 0.875,
+   "success_ci": [
+    0.625,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.13,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.3,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_periodic": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 1.0,
+   "damage_mean": 3.551,
+   "max_slip_mm_med": 2.54,
+   "fires_per_ep": 8.0,
+   "false_per_fire": 0.891,
+   "false_per_min": 15.085,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_tactile": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.305,
+   "max_slip_mm_med": 3.4,
+   "fires_per_ep": 2.12,
+   "false_per_fire": 0.0,
+   "false_per_min": 0.0,
+   "latency_med_s": 0.015,
+   "sim_time_med_s": 27.9,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_tactile_fast": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.212,
+   "max_slip_mm_med": 3.91,
+   "fires_per_ep": 2.62,
+   "false_per_fire": 0.0,
+   "false_per_min": 0.0,
+   "latency_med_s": 0.01,
+   "sim_time_med_s": 27.9,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_tactile_forces": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.875,
+   "damage_mean": 2.264,
+   "max_slip_mm_med": 2.15,
+   "fires_per_ep": 5.38,
+   "false_per_fire": 0.465,
+   "false_per_min": 5.223,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 29.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_vision": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.25,
+   "crushed": 1.0,
+   "damage_mean": 3.727,
+   "max_slip_mm_med": 5.92,
+   "fires_per_ep": 7.0,
+   "false_per_fire": 0.893,
+   "false_per_min": 10.277,
+   "latency_med_s": 0.16,
+   "sim_time_med_s": 28.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport/R_wrist": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 2.5,
+   "crushed": 0.5,
+   "damage_mean": 1.454,
+   "max_slip_mm_med": 5.17,
+   "fires_per_ep": 2.25,
+   "false_per_fire": 0.889,
+   "false_per_min": 2.989,
+   "latency_med_s": null,
+   "sim_time_med_s": 39.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/H_friction_cone": {
+   "n": 8,
+   "success": 0.375,
+   "success_ci": [
+    0.125,
+    0.75
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.375,
+   "damage_mean": 0.754,
+   "max_slip_mm_med": 2.71,
+   "fires_per_ep": 2.38,
+   "false_per_fire": 0.632,
+   "false_per_min": 2.683,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 27.7,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/P0_none": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/P_invoked": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/P_safe": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.07,
+   "max_slip_mm_med": 5.89,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_periodic": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.5,
+   "crushed": 0.5,
+   "damage_mean": 3.299,
+   "max_slip_mm_med": 1.26,
+   "fires_per_ep": 4.0,
+   "false_per_fire": 0.75,
+   "false_per_min": 4.679,
+   "latency_med_s": 1.0,
+   "sim_time_med_s": 38.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_tactile": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.625,
+   "damage_mean": 1.151,
+   "max_slip_mm_med": 4.32,
+   "fires_per_ep": 1.88,
+   "false_per_fire": 0.0,
+   "false_per_min": 0.0,
+   "latency_med_s": 0.015,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_tactile_fast": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.625,
+   "damage_mean": 2.606,
+   "max_slip_mm_med": 5.88,
+   "fires_per_ep": 4.25,
+   "false_per_fire": 0.206,
+   "false_per_min": 1.589,
+   "latency_med_s": 0.025,
+   "sim_time_med_s": 27.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_tactile_forces": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.75,
+   "damage_mean": 2.732,
+   "max_slip_mm_med": 2.02,
+   "fires_per_ep": 5.25,
+   "false_per_fire": 0.571,
+   "false_per_min": 5.561,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 27.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_vision": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.625,
+   "crushed": 0.375,
+   "damage_mean": 1.898,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 3.12,
+   "false_per_fire": 0.68,
+   "false_per_min": 3.084,
+   "latency_med_s": 1.075,
+   "sim_time_med_s": 49.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_fragile/R_wrist": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/H_friction_cone": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.125,
+   "crushed": 0.75,
+   "damage_mean": 2.888,
+   "max_slip_mm_med": 3.9,
+   "fires_per_ep": 2.25,
+   "false_per_fire": 0.556,
+   "false_per_min": 2.251,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 27.2,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/P0_none": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/P_invoked": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/P_safe": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 5.75,
+   "crushed": 0.25,
+   "damage_mean": 0.305,
+   "max_slip_mm_med": 2.75,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 52.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_periodic": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.0,
+   "crushed": 0.0,
+   "damage_mean": 0.144,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.38,
+   "false_per_fire": 0.667,
+   "false_per_min": 0.298,
+   "latency_med_s": 1.0,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_tactile": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.75,
+   "damage_mean": 5.429,
+   "max_slip_mm_med": 4.13,
+   "fires_per_ep": 2.5,
+   "false_per_fire": 0.1,
+   "false_per_min": 0.452,
+   "latency_med_s": 0.01,
+   "sim_time_med_s": 27.7,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_tactile_fast": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.75,
+   "damage_mean": 7.734,
+   "max_slip_mm_med": 5.38,
+   "fires_per_ep": 4.75,
+   "false_per_fire": 0.105,
+   "false_per_min": 0.907,
+   "latency_med_s": 0.018,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_tactile_forces": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.75,
+   "damage_mean": 7.071,
+   "max_slip_mm_med": 2.12,
+   "fires_per_ep": 4.25,
+   "false_per_fire": 0.5,
+   "false_per_min": 4.075,
+   "latency_med_s": 0.0,
+   "sim_time_med_s": 29.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_vision": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.875,
+   "crushed": 0.125,
+   "damage_mean": 0.76,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 1.0,
+   "false_per_fire": 0.75,
+   "false_per_min": 0.878,
+   "latency_med_s": 0.51,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_transport_window/R_wrist": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 1.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  }
+ },
+ "contrasts": {
+  "slip_transport": [
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P0_none",
+    "question": "does the autonomous tactile reflex help at all",
+    "n": 8,
+    "diff": 0.5,
+    "ci": [
+     0.125,
+     0.875
+    ],
+    "b_treat_only": 4,
+    "c_ref_only": 0,
+    "p": 0.125,
+    "p_holm": 0.625
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_invoked",
+    "question": "automatic vs between-primitive invocation of the same recovery",
+    "n": 8,
+    "diff": 0.5,
+    "ci": [
+     0.125,
+     0.875
+    ],
+    "b_treat_only": 4,
+    "c_ref_only": 0,
+    "p": 0.125,
+    "p_holm": 0.625
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_safe",
+    "question": "reactive grip vs static squeezing at the stated limit",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_wrist",
+    "question": "tactile vs wrist-F/T trigger",
+    "n": 8,
+    "diff": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "b_treat_only": 8,
+    "c_ref_only": 0,
+    "p": 0.0078,
+    "p_holm": 0.0625
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_vision",
+    "question": "tactile vs slow-camera trigger",
+    "n": 8,
+    "diff": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "b_treat_only": 8,
+    "c_ref_only": 0,
+    "p": 0.0078,
+    "p_holm": 0.0625
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_periodic",
+    "question": "contact-conditioned vs blind trigger",
+    "n": 8,
+    "diff": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "b_treat_only": 8,
+    "c_ref_only": 0,
+    "p": 0.0078,
+    "p_holm": 0.0625
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "H_friction_cone",
+    "question": "packaged reflex vs established friction-cone controller",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_forces",
+    "ref": "P0_none",
+    "question": "robustness: pad forces only (no slip-speed channel)",
+    "n": 8,
+    "diff": -0.375,
+    "ci": [
+     -0.75,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 3,
+    "p": 0.25,
+    "p_holm": 0.75
+   }
+  ],
+  "slip_transport_fragile": [
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P0_none",
+    "question": "does the autonomous tactile reflex help at all",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_invoked",
+    "question": "automatic vs between-primitive invocation of the same recovery",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_safe",
+    "question": "reactive grip vs static squeezing at the stated limit",
+    "n": 8,
+    "diff": -0.875,
+    "ci": [
+     -1.0,
+     -0.625
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 7,
+    "p": 0.0156,
+    "p_holm": 0.125
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_wrist",
+    "question": "tactile vs wrist-F/T trigger",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_vision",
+    "question": "tactile vs slow-camera trigger",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_periodic",
+    "question": "contact-conditioned vs blind trigger",
+    "n": 8,
+    "diff": 0.125,
+    "ci": [
+     0.0,
+     0.375
+    ],
+    "b_treat_only": 1,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "H_friction_cone",
+    "question": "packaged reflex vs established friction-cone controller",
+    "n": 8,
+    "diff": -0.25,
+    "ci": [
+     -0.5,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 2,
+    "p": 0.5,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_forces",
+    "ref": "P0_none",
+    "question": "robustness: pad forces only (no slip-speed channel)",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   }
+  ],
+  "slip_transport_window": [
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P0_none",
+    "question": "does the autonomous tactile reflex help at all",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_invoked",
+    "question": "automatic vs between-primitive invocation of the same recovery",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "P_safe",
+    "question": "reactive grip vs static squeezing at the stated limit",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_wrist",
+    "question": "tactile vs wrist-F/T trigger",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_vision",
+    "question": "tactile vs slow-camera trigger",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "R_periodic",
+    "question": "contact-conditioned vs blind trigger",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_fast",
+    "ref": "H_friction_cone",
+    "question": "packaged reflex vs established friction-cone controller",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   {
+    "treat": "R_tactile_forces",
+    "ref": "P0_none",
+    "question": "robustness: pad forces only (no slip-speed channel)",
+    "n": 8,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "b_treat_only": 0,
+    "c_ref_only": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   }
+  ]
+ },
+ "validity_gate_window": {
+  "p_safe": 0.0,
+  "best_arm_success": 0.0,
+  "passes": false
+ }
+}

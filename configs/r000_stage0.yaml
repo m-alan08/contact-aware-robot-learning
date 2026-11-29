@@ -1,0 +1,58 @@
+# R-000 (stage 0): is reactive grip control NEEDED on this benchmark, and does the execution mechanism help, with no LLM?
+# Scripted transport policy, identical in every arm; only the harness arm (and, for static baselines, the grip mode)
+# changes. Paired seeds across arms. CPU only. docs/reflex/PROTOCOL.md has the gates; analyze_reflex.py computes them.
+#
+# control_freq 100: at ForceHarness's 20 Hz a pulse takes the object from slip onset to loss in about 2 ticks (dev),
+# too fast for any per-tick controller; reported in docs/reflex/AUDIT.md.
+#
+# Order: (1) tune.py (equal budget for every tunable controller, dev seeds, slip_ul only), (2) this run with --tuned,
+# (3) analyze_reflex.py stage0 -> go_no_go. Run:
+#   python scripts/reflex/stage0.py --config configs/r000_stage0.yaml --out results/r000 --tuned results/r000_tune/tuned.json --workers 32
+dev_seed_base: 19000               # development block (--dev, tune.py, calibrate.py): never reported
+seed_base: 20000                    # test block; A-series used 9000-9349
+seeds: [0, 200]                     # per condition (PROTOCOL section 4)
+tasks:
+  # primary, physically motivated family (absolute break force, only the class range stated; slip_task.py)
+  - slip_ul
+  - slip_ul_calm
+  - slip_ul_lowfric
+  - slip_ul_heavy
+  - slip_ul_fragile
+  # diagnostic, constructed family (stated limits are multiples of the hidden need: leaks mass/friction; AUDIT section 2)
+  - slip_transport
+  - slip_transport_window
+  - slip_transport_fragile
+episode: {control_freq: 100, max_turns: 40, max_tool_calls: 80, max_sim_time: 300.0, max_wall_time: 1200.0, scene_noise_pos: 0.004,
+          scene_noise_yaw_deg: 2.0, f_contact: 3.0, f_cap: 25.0, force_noise_std: 0.5, force_bias_std: 0.3, proprio: minimal}
+default_policy: payload
+policies:
+  payload: {grip: payload}
+  safe: {grip: safe}
+  stated_mid: {grip: stated_mid}
+  oracle_static: {grip: oracle_static}
+  slip_probe: {grip: slip_probe}
+  payload_invoke: {grip: payload, invoke: true}
+# Every arm has: info = matched (only what the scene and sensors give every method) or PRIVILEGED (oracle; never a method);
+# class = static | adaptive-static | reactive | oracle. Reactive arms use the degraded "marker" slip channel unless noted.
+arms:
+  # --- static, matched information
+  - {name: P0_none}                                               # payload estimate + friction prior (tuned prior)
+  - {name: P0r_none, tuned_as: P0_none}                           # identical replicate (determinism check)
+  - {name: P_safe, policy: safe}                                  # strongest grip the stated information calls safe
+  - {name: P_static_mid, policy: stated_mid}                      # riskier static grip, still matched information
+  # --- adaptive static, matched information (established): find the minimum grip by slip probing, then hold
+  - {name: P_slip_probe, policy: slip_probe, slip_model: marker}
+  # --- agent-style invocation of the same recovery between primitives
+  - {name: P_invoked, policy: payload_invoke, invoked: true, slip_model: marker, tuned_as: P0_none}
+  # --- reactive, matched information
+  - {name: R_tactile_marker, reflexes: [tactile_step_fast], slip_model: marker}     # the manual reflex (primary)
+  - {name: R_tactile_ideal, reflexes: [tactile_step_fast], slip_model: ideal, tuned_as: R_tactile_marker}   # idealised upper bound
+  - {name: R_tactile_forces, reflexes: [tactile_force_step], slip_model: "off"}     # pad forces only (realistic proxy)
+  - {name: R_wrist, reflexes: [wrist_step], slip_model: marker}                    # same recovery, wrist F/T trigger
+  - {name: R_vision, reflexes: [vision_step], slip_model: marker}                  # same recovery, slow camera trigger
+  - {name: R_periodic, reflexes: [periodic_step], period_s: 1.0, slip_model: marker}  # blind trigger (rate-match after run 1)
+  - {name: H_friction_cone, reflexes: [friction_cone], slip_model: marker}         # established: friction-cone grip tracking
+  - {name: H_slip_pi, reflexes: [slip_pi], slip_model: marker}                     # established: continuous slip feedback (PI)
+  # --- PRIVILEGED oracles (feasibility and need; never methods)
+  - {name: O_static, policy: oracle_static}                       # best fixed grip given the true physics
+  - {name: O_anticipate, oracle_pulse_mult: 1.3}                  # perfectly timed grip schedule from the true physics

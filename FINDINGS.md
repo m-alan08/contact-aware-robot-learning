@@ -18,6 +18,8 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-29, dev (development seeds, n = 8 per cell, not a claim; [docs/reflex/AUDIT.md](docs/reflex/AUDIT.md)): slip benchmark for autonomous reflexes, a **negative** so far. In a physically motivated family (absolute break force 4-10 N, hidden friction and mass, random disturbances), a perfectly timed privileged grip schedule did no better than the best static grip: 7/8 for both on slip_ul, and a static grip with matched information also 7/8. The shifted variants are mostly infeasible for any grip controller. The first benchmark design leaked the hidden need through its stated damage limits, and its 'window' condition is infeasible even for the oracle. The LLM stages are blocked in code until a method-neutral stage-0 gate opens.
+
 - 2026-11-28, open (geometry only, not simulated): on peg_in_hole_hard, `search`'s default 4 mm pitch is about twice as
   dense as the 4.5 mm clearance needs. The hole error is 15 mm sigma per axis, and the agent is told "off by up to about
   3 cm" and "about 4 mm" clearance. If the peg drops only within 4.5 mm of the hole centre, the median number of hop

@@ -1,0 +1,33 @@
+# R-003 (stage 3): can the agent ACQUIRE a reflex in practice that transfers to held-out and shifted conditions?
+# Only run if R-000 and R-002 pass their gates (docs/reflex/PROTOCOL.md).
+model: {name: kimi-k3.1-pro, provider: openai, max_tokens: 8192}  # FH_API_BASE=https://api.runpod.ai/v2/moonshot-kimi/openai/v1 (as A-006)
+price: {in: 2.0, cached_in: 2.0, out: 10.0}                         # USD per 1M (RunPod listing 2026-11-28)
+budget_usd_per_session: 8.0
+notes_max_chars: 3000
+review_turns: 4
+task: slip_ul                        # practice condition (physically motivated family); held-out per attempt below
+requires_go: {analysis: results/r000/analysis.json, key: go_llm_stage2}   # BLOCKED until stage 0 opens this gate
+tuned: results/r000_tune/tuned.json  # equal-budget tuned controller parameters (tune.py)
+episode: {control_freq: 100, max_turns: 40, max_tool_calls: 80, max_sim_time: 300.0, max_wall_time: 1200.0,
+          scene_noise_pos: 0.004, scene_noise_yaw_deg: 2.0, f_contact: 3.0, f_cap: 25.0, force_noise_std: 0.5,
+          force_bias_std: 0.3, proprio: minimal}
+arms:
+  - {name: L0}
+  - {name: L0r}
+  - {name: L_man, reflexes: [tactile_step_fast], slip_model: marker, tuned_as: R_tactile_marker}               # upper reference: a hand-tuned reflex
+  - {name: L_acq, acquire: true, slip_model: marker}                               # define_reflex in practice; library frozen for held-out
+  - {name: L_acq_nontac, acquire: true, slip_model: marker, acquire_signals: [wrist.load_change, proprio.opening_rate, vision.obj_drop_mm, schedule.periodic]}
+  - {name: L_fc, reflexes: [friction_cone], slip_model: marker, tuned_as: H_friction_cone}   # established controller reference
+sessions:                            # 12 sessions per arm: docs/reflex/PROTOCOL.md section 5
+  - {practice: [31000, 31001, 31002, 31003, 31004], heldout: [31005, 31006, 31007, 31008, 31009, 31010], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31020, 31021, 31022, 31023, 31024], heldout: [31025, 31026, 31027, 31028, 31029, 31030], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31040, 31041, 31042, 31043, 31044], heldout: [31045, 31046, 31047, 31048, 31049, 31050], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31060, 31061, 31062, 31063, 31064], heldout: [31065, 31066, 31067, 31068, 31069, 31070], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31080, 31081, 31082, 31083, 31084], heldout: [31085, 31086, 31087, 31088, 31089, 31090], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31100, 31101, 31102, 31103, 31104], heldout: [31105, 31106, 31107, 31108, 31109, 31110], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31120, 31121, 31122, 31123, 31124], heldout: [31125, 31126, 31127, 31128, 31129, 31130], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31140, 31141, 31142, 31143, 31144], heldout: [31145, 31146, 31147, 31148, 31149, 31150], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31160, 31161, 31162, 31163, 31164], heldout: [31165, 31166, 31167, 31168, 31169, 31170], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31180, 31181, 31182, 31183, 31184], heldout: [31185, 31186, 31187, 31188, 31189, 31190], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31200, 31201, 31202, 31203, 31204], heldout: [31205, 31206, 31207, 31208, 31209, 31210], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
+  - {practice: [31220, 31221, 31222, 31223, 31224], heldout: [31225, 31226, 31227, 31228, 31229, 31230], heldout_task: [slip_ul, slip_ul, slip_ul_lowfric, slip_ul_heavy, slip_ul_fragile, slip_ul_calm]}
