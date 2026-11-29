@@ -1,36 +1,35 @@
-# `scripts/wam/schedule_eval.py`: CPU scorer for touch-triggered WAM compute (#11)
+# `scripts/wam/`: CPU tools for #11
 
-Independent of the reflex code (no imports from `scripts/reflex/`). Tests: `tests/test_schedule_eval.py`
-(synthetic episodes with a planted touch effect and an unrelated camera signal: the scorer must find the first and
-not the second, and every call schedule must use exactly the same number of calls).
+- `schedule_eval.py`: scores call schedules (frequency axis) and step gates (steps axis) on per-frame model dumps.
+- `signals.py`: computes touch, camera and proprio change from a LeRobot parquet, plus hindsight onsets (privileged).
 
-## Input (one `.npz` per episode, produced on the GPU)
+Independent of `scripts/reflex/` and `scripts/forceharness/`. Design and decision rules: [WAM_DESIGN.md](WAM_DESIGN.md).
 
-| Key | Shape | Meaning |
+## Audit of the first version (now replaced)
+
+The first scorer picked trigger frames as the top-B signal values over the whole episode, and set step-gate
+thresholds from the episode's own quantiles. **Both used future information**, and it had no trigger latency,
+inference latency, vision-only, proprio-only, combined or privileged arms, and no test of incremental information.
+The rewrite fixes all of these. The tests check:
+- decisions at t do not change when frames after t change;
+- each episode's thresholds are fitted without that episode;
+- the latency, interrupt and stale-action execution model;
+- a planted touch effect is recovered on both axes;
+- a touch signal that copies proprio adds no incremental information.
+
+## Input `.npz` (one per episode)
+
+| Key | Shape | Source |
 |---|---|---|
-| `chunks_<k>` | [T, H, A] | action chunk predicted at frame t with k denoising steps (e.g. `chunks_3`, `chunks_10`) |
-| `chunks_<k>_s<j>` | [T, H, A] | optional extra sampler seeds (noise floor; dispersion predictor) |
+| `chunks_3`, `chunks_10` (+ `_s1`) | [T, H, A] | GPU dump: the chunk predicted at every frame at each step count and seed |
 | `recorded` | [T, A] | recorded actions |
-| `touch_change` | [T] | tactile change per frame (e.g. Dream-Tac: mean abs frame difference / 255) |
-| `camera_change` | [T] | the same statistic on one RGB view (same-size control) |
-| `onset` | [n] | contact-onset frame indices |
+| `touch_change`, `camera_change` | [T] | `signals.py` |
+| `proprio_change` or `state` | [T] or [T, S] | `signals.py` |
+| `onset` | [n] | `signals.py` (hindsight, PRIVILEGED) or simulator contact state |
 
-Producing the dumps means running the model once per frame at each step count (about 12 GPU-minutes for #11 on
-VTAM chip/wipe, using the existing `scripts/vtam/pilot.py` loaders and sampler).
+## Output keys
 
-## What it computes (episode bootstrap)
-
-- **benefit** (W2): Spearman and AUROC of each predictor (touch, camera, sampler dispersion) against the frames where
-  10 steps differ most from 3, normalised by the noise floor; touch-minus-camera contrast.
-- **gate** (W3, open-loop proxy): at a matched mean step count, error near onsets for touch-, camera- and
-  random-gated step counts.
-- **calls** (#11): equal call budget B; error vs recorded actions near onsets for fixed-period, touch-triggered,
-  camera-triggered and random schedules (chunks executed open loop between calls).
-
-```bash
-python scripts/wam/schedule_eval.py DUMPS_DIR --k-lo 3 --k-hi 10 --window 15 --budget-frac 0.1 --out w2w3.json
-```
-
-Decision rules are in [WAM_DESIGN.md](WAM_DESIGN.md) (W2: tactile AUROC ≥ 0.65 with a CI excluding the camera AUROC;
-W3: the touch gate beats both the camera and random gates). All of this is open loop and gates closed-loop GPU time;
-it is never a task result.
+`freq_err_onset_<arm>`, `freq_err_all_<arm>`, `freq_calls_per_frame_<arm>`, `freq_stale_frac_<arm>`;
+`steps_dev_onset_<arm>` (deviation from always-k_hi, in noise-floor units), `steps_ms_per_call_<arm>`,
+`steps_hi_share_<arm>`; `benefit_auroc_<signal|combo_vp|combo_vpt>`; and `contrasts` (touch minus each control,
+incremental touch, touch minus privileged). Each is a mean with an episode-bootstrap 95% CI.
