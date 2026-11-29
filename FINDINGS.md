@@ -18,6 +18,14 @@ proposed work is tracked as GitHub issues using the experiment template.
 
 ## Literature and tooling
 
+- 2026-11-28, open (geometry only, not simulated): on peg_in_hole_hard, `search`'s default 4 mm pitch is about twice as
+  dense as the 4.5 mm clearance needs. The hole error is 15 mm sigma per axis, and the agent is told "off by up to about
+  3 cm" and "about 4 mm" clearance. If the peg drops only within 4.5 mm of the hole centre, the median number of hop
+  probes before the drop is 47 at 4 mm pitch, 25 at 6 mm, and 18 on a 7.8 mm hex grid visited nearest-first
+  ([scripts/forceharness/spiral_coverage.py](scripts/forceharness/spiral_coverage.py), 3 s on CPU). One search at the
+  tool defaults (20 mm radius) finds the hole 67% of the time, and the next call re-covers the same ground because
+  `search` keeps no memory between calls. So #9's baseline should be a re-spaced spiral, which needs no contact model;
+  the contact model has to beat that by remembering ruled-out areas across calls and using rim-reaction direction.
 - 2026-11-28, verified (arXiv HTML): a ready-made trigger signal for touch-triggered calls (#11). Dream-Tac 2606.08737
   computes tactile change as the mean absolute pixel difference between consecutive fingertip frames, divided by 255
   (median 1.73e-3, 90th percentile 6.08e-3 over 874 Peel Cucumber steps). It uses this only to scale an attention
