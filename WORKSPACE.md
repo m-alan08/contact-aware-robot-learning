@@ -369,6 +369,10 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-29 03:14 UTC: Verification pass, no runs. Nine sources checked in full text (FINDINGS). Correction: TacDyn-WAM's
+  62.0 compares prediction targets, not raw vs structured input. ForceHarness `insert` reports `seated` relative to the
+  call's start, so #8's check must use depth below a touched surface. Billing article 15036540: `claude -p` on a plan
+  draws on subscription limits.
 - 2026-11-28 21:30 UTC: Goal cleared. REPORT sections 7 (the brief's four questions) and 8 (novelty of the speed
   results: not new) added. Correction: the UniVTAC simulator and dataset are public; only VTAM's UniVTAC configs and
   sim checkpoints are unreleased, so closed loop means retraining VTAM. No runs.

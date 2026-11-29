@@ -104,9 +104,11 @@ proposed work is tracked as GitHub issues using the experiment template.
   downward contact. Neither catches a peg slipping in the fingers, since both read the tool, not the peg.
 - 2026-11-28, verified (`claude --help`): `--bare` authenticates only with `ANTHROPIC_API_KEY`, never the
   subscription. Without `--bare`, `claude -p` loads CLAUDE.md, hooks and plugins, so an agent run needs a clean
-  config, with Bash and Read disabled so the agent cannot read the simulator or `ContactReport.truth`. Open: whether
-  `claude -p` still draws only on subscription limits. A May 2026 plan to bill it separately from June 15 was reported;
-  Anthropic's support article (15036540) reportedly paused it. Check the article before planning runs.
+  config, with Bash and Read disabled so the agent cannot read the simulator or `ContactReport.truth`. Verified
+  (Anthropic support article 15036540, fetched 2026-11-28): signed in with a Claude plan, `claude -p` and the Agent SDK
+  "still draw from your subscription limits" (the June 15 change was paused). Since Oct 7, 2026, Max, Ultra and Team
+  plans also include monthly API credits that cover `claude -p` run with a key from the linked Console organization,
+  so `--bare` runs can use those credits. [Article](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
 - 2026-11-28, verified (VTAM code, `experiments/eval_xarm.py`): VTAM's real-robot loop is synchronous. Each call is
   followed by 30 predicted actions at 30 Hz (`exec_step` 30), so touch is read about once per second. The script already
   has a GelSight optical-flow force estimator. Touch reaction time, not call latency, is the open lever: a cache-and-refresh
