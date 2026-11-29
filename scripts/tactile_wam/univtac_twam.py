@@ -171,6 +171,7 @@ class TwamUniVTAC:
             self.log.append(dict(seed=ep["seed"], chunk=ep["chunk"], frame=ctx.frame, slot=ctx.slot, step=int(task.take_action_cnt),
                                  action=a.round(5).tolist(), ee=_np(o["embodiment"]["ee"]).round(5).tolist(),
                                  contact=con, exec_ok=bool(exec_ok), success=bool(ok), keyframe=bool(ctx.is_keyframe),
+                                 actor={k: _np(v).round(5).tolist() for k, v in (o.get("actor") or {}).items()},
                                  interventions=[s.name + "@" + at for s, at, _ in self.ivs]))
             return bool(ok) or task.take_action_cnt >= task.cfg.step_lim
 

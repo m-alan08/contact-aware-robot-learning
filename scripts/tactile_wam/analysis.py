@@ -165,10 +165,138 @@ def main():
     res = {}
     for r in a.runs:
         z = np.load(Path(r) / "temporal.npz", allow_pickle=True)
-        res[Path(r).name] = summarize({k: z[k] for k in z.files})
+        dd = {k: z[k] for k in z.files}
+        res[Path(r).name] = dict(primary=primaries(dd), primary_alt_labels=(primaries(dd, "phase_alt") if "phase_alt" in dd else None),
+                                 factorial=factorial_table(dd), input_sensitivity=(input_sensitivity(dd) if "lat" in dd else None),
+                                 descriptive=summarize(dd))
     Path(a.out).write_text(json.dumps(res, indent=1))
-    print(json.dumps({k: {c: v["joints"]["median"] for c, v in s["conds"].items()} for k, s in res.items()}, indent=1))
+    print(json.dumps({k: s["primary"] for k, s in res.items()}, indent=1))
 
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------- pre-registered primaries (PAPER_PLAN.md section 4)
+SESOI = 0.5          # smallest effect of interest, in noise-floor units (open loop)
+
+
+def _episode_means(x: np.ndarray, eps: np.ndarray, mask: np.ndarray):
+    u = [e for e in np.unique(eps) if (mask & (eps == e)).any()]
+    return np.array([x[mask & (eps == e)].mean() for e in u])
+
+
+def sign_flip_p(m: np.ndarray) -> float:
+    """Exact two-sided sign-flip permutation test of mean(m) = 0 over episodes (2^n sign patterns; n <= 16)."""
+    m = np.asarray(m, float)
+    n = len(m)
+    if n == 0:
+        return float("nan")
+    obs = abs(m.mean())
+    if n > 16:
+        r = np.random.default_rng(0)
+        flips = r.choice([-1, 1], size=(20000, n))
+    else:
+        flips = np.array(np.meshgrid(*[[-1, 1]] * n)).reshape(n, -1).T
+    return float(np.mean(np.abs((flips * m).mean(1)) >= obs - 1e-12))
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj, run = np.zeros(len(ps)), 0.0
+    for k, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - k) * ps[i]))
+        adj[i] = run
+    return adj.tolist()
+
+
+def _boot_mean(m, n=5000, alpha=0.05, seed=0):
+    r = np.random.default_rng(seed)
+    if len(m) == 0:
+        return [None, None]
+    b = [r.choice(m, len(m)).mean() for _ in range(n)]
+    return [float(np.quantile(b, alpha / 2)), float(np.quantile(b, 1 - alpha / 2))]
+
+
+def primaries(d: Dict[str, np.ndarray], phase_key: str = "phase") -> Dict:
+    """The six pre-specified open-loop primary contrasts, per task run. Unit = episode (window values averaged within
+    an episode first). Exact sign-flip p, Holm across the six; 95% bootstrap CI; equivalence (TOST) claimed only if
+    the 90% CI lies inside +/- SESOI. A non-significant result is reported as 'not detected', never as 'absent'."""
+    norm, conds = d["norm"], [str(c) for c in d["conds"]]
+    eps, phase = np.asarray(d["ep"]), np.asarray(d[phase_key]).astype(str)
+    E = effects(norm, conds)
+    j, g = E["joints"], E["gripper"]
+    onset, free = phase == "onset", phase == "free"
+    inn = innovation(d["innov"], eps) if "innov" in d else None
+    rows = {}
+
+    def add(name, x, mask, ref=None, ref_mask=None, paired_within=False):
+        if ref is None:
+            m = _episode_means(x, eps, mask)
+        elif paired_within:                                            # within-episode difference of two window sets
+            u = [e for e in np.unique(eps) if (mask & (eps == e)).any() and (ref_mask & (eps == e)).any()]
+            m = np.array([x[mask & (eps == e)].mean() - ref[ref_mask & (eps == e)].mean() for e in u])
+        else:
+            m = _episode_means(x - ref, eps, mask)
+        rows[name] = dict(n_episodes=int(len(m)), mean=float(m.mean()) if len(m) else None, ci95=_boot_mean(m),
+                          ci90=_boot_mean(m, alpha=0.10), p=sign_flip_p(m))
+
+    have = lambda *cs: all(c in conds for c in cs)
+    if have("tactile:no_contact", "native_rep"):
+        add("P1 touch no-contact at onset, joints (vs native_rep)", j["tactile:no_contact"], onset, j["native_rep"])
+        add("P3 touch no-contact at onset, gripper (vs native_rep)", g["tactile:no_contact"], onset, g["native_rep"])
+        add("P5 phase specificity: touch no-contact onset minus free, joints", j["tactile:no_contact"], onset, j["tactile:no_contact"], free, True)
+    if have("tactile:delay_20", "native_rep"):
+        add("P2 touch delay 20 at onset, joints (vs native_rep)", j["tactile:delay_20"], onset, j["native_rep"])
+    if have("tactile:no_contact", "vision:no_contact", "touchvision:no_contact", "native_rep"):
+        # each distance contains the sampler noise floor (~1 unit under no effect), so use excesses over native_rep:
+        # (d_TV - r) - (d_T - r) - (d_V - r) = d_TV - d_T - d_V + r
+        S = j["touchvision:no_contact"] - j["tactile:no_contact"] - j["vision:no_contact"] + j["native_rep"]
+        add("P4 synergy (TV - T - V) for no-contact at onset, joints", S, onset)
+    if inn is not None and have("tactile:no_contact"):
+        hi = inn >= np.quantile(inn, 2 / 3)
+        add("P6 innovation: touch no-contact high minus low innovation, joints", j["tactile:no_contact"], hi, j["tactile:no_contact"], ~hi, True)
+    names = list(rows)
+    for n_, ph in zip(names, holm([rows[n]["p"] for n in names])):
+        r = rows[n_]
+        r["p_holm"] = ph
+        lo, hi_ = r["ci90"]
+        r["verdict"] = ("detected" if ph < 0.05 else
+                        ("equivalent to 0 within SESOI" if lo is not None and -SESOI < lo and hi_ < SESOI else "not detected (inconclusive)"))
+    return dict(sesoi=SESOI, contrasts=rows,
+                note="n_episodes is the unit; with 8 episodes the smallest attainable exact p is 2/256 = 0.0078")
+
+
+def factorial_table(d: Dict[str, np.ndarray]) -> Dict:
+    """Descriptive 2x2 per operator and phase: d_T, d_V, d_TV and synergy S = (d_TV-r) - (d_T-r) - (d_V-r), r = native_rep
+    (joints, floor units). Distances are not additive vectors, so S is a sign test of redundancy (S > 0) vs
+    complementarity (S < 0), not a variance decomposition; the closed-loop success factorial is the primary."""
+    conds = [str(c) for c in d["conds"]]
+    E = effects(d["norm"], conds)["joints"]
+    eps, phase = np.asarray(d["ep"]), np.asarray(d["phase"]).astype(str)
+    out = {}
+    for op in ("no_contact", "freeze_onset", "delay_20"):
+        T, V, TV = f"tactile:{op}", f"vision:{op}", f"touchvision:{op}"
+        if not all(c in conds for c in (T, V, TV, "native_rep")):
+            continue
+        S = E[TV] - E[T] - E[V] + E["native_rep"]          # excess over the noise floor in each term
+        out[op] = {p: dict(d_T=float(np.median(E[T][phase == p])), d_V=float(np.median(E[V][phase == p])),
+                           d_TV=float(np.median(E[TV][phase == p])), synergy_median=float(np.median(S[phase == p])),
+                           synergy_ci=ep_boot(S[phase == p], eps[phase == p])) for p in sorted(set(phase))}
+    return out
+
+
+def input_sensitivity(d: Dict[str, np.ndarray]) -> Dict[str, float]:
+    """Output change per unit input change (circularity control): median over windows of joints effect divided by the
+    intervened input's latent distance from native, normalised by the native windows' median frame-to-frame latent
+    change. Effects that only track how much an intervention changes the input are flat in this ratio."""
+    conds = [str(c) for c in d["conds"]]
+    E = effects(d["norm"], conds)["joints"]
+    lat = d["lat"]
+    scale = np.median(np.linalg.norm(np.diff(lat[:, 0], axis=2), axis=-1)) + 1e-9
+    out = {}
+    for i, c in enumerate(conds):
+        dist = np.linalg.norm(lat[:, i] - lat[:, 0], axis=-1).mean(axis=(1, 2)) / scale
+        ok = dist > 1e-6
+        out[c] = float(np.median(E[c][ok] / dist[ok])) if ok.any() else None
+    return out

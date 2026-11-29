@@ -44,7 +44,17 @@ UniVTAC had no N0-TWAM policy, and N0-TWAM had no UniVTAC client. Added:
 3. **Tactile dropout in training.** "Touch removed" is closer to in-distribution for N0-TWAM than delay or freeze.
 4. **Tactile representation must match training.** The model card says marker-less `rgb`; `tactile_key: rgb` is the
    default. A mismatch fails silently.
-5. **Isaac Sim version of the training data: open.** Decide before E3.
+5. **Isaac Sim version of the training data: open, now with a decisive CPU check.** N0-TWAM's `norm/*_raw_report.json`
+   records the exact number of action rows its builder sampled per task. `check_sim_version.py` recomputes that
+   count from each dataset version's HDF5 frame counts, using N0-TWAM's own counting rule, and compares quantiles. The
+   per-version `metadata.json` episode lengths alone did not decide it: `cost_step` includes the scripted pre-move
+   and is not the saved frame count.
+6. **A free reproduction target.** UniVTAC's released ACT checkpoints ship their eval logs (seeds 1000000-1000099,
+   Isaac Sim 4.5, task config `demo`): insert_hole 39% tactile / 19% vision-only, pull_out_key 48/39, insert_HDMI 14/13.
+   Reproducing these on our stack validates the simulator before any N0-TWAM run.
+7. **Physics shifts** are applied at launch (`univtac_shift.py`, `eval_shift.py`) by wrapping BaseTask.__init__
+   (friction, light, texture), ActorManager.add_from_usd_file (manipulated-object density) and create_tactile_cfg
+   (gel Young's modulus). UniVTAC files are not edited, and `nominal` installs nothing.
 
 ## Needs Praneeth's GPU infrastructure
 

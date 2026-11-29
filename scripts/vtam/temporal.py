@@ -51,6 +51,8 @@ def main(argv):
     p.add_argument("--wm_seeds", nargs=2, type=int, required=True)
     p.add_argument("--seeds", nargs="+", type=int, required=True)
     p.add_argument("--per_phase", type=int, default=3)
+    p.add_argument("--proprio_label", choices=["gripper", "tcp_z"], required=True,
+                   help="independent (non-tactile) contact proxy for the cross-check labels: gripper (chip), tcp_z (wipe)")
     p.add_argument("--dry_plan", action="store_true", help="CPU only: write plan.json (windows, phases, indices) and stop")
     a = p.parse_args(argv)
     os.makedirs(a.out)
@@ -73,18 +75,21 @@ def main(argv):
         _, cframes = gelsight_deformation(e, cam0)
         pl = vp.plan_episode(deform, M, a.mem_stride, A, a.per_phase, MAX_DELAY)
         tch, cch = frame_change(tframes), frame_change(cframes)
+        from phases import proprio_contact, label as plabel, kappa
+        alt_c = proprio_contact(e["state"], a.proprio_label)
+        alt_lab = plabel(alt_c)
         pch = np.r_[0.0, np.linalg.norm(np.diff(e["state"][:, :7], axis=0), axis=1)]
         eps_meta.append(dict(ep=e["ep"], path=os.path.basename(path), n_frames=len(deform), ref=int(pl["ref"]),
-                             n_contact=int(pl["contact"].sum())))
+                             n_contact=int(pl["contact"].sum()), kappa_gelsight_vs_proprio=float(kappa(pl["contact"], alt_c))))
         from phases import onset_of
         for t, phase in pl["windows"]:
             on = onset_of(pl["contact"], t)
-            wins.append(dict(e=e, ep=e["ep"], t=int(t), phase=phase, onset=on, ref=int(pl["ref"]), contact=bool(pl["contact"][t]),
+            wins.append(dict(e=e, ep=e["ep"], t=int(t), phase=phase, phase_alt=str(alt_lab[t]), onset=on, ref=int(pl["ref"]), contact=bool(pl["contact"][t]),
                              innov=[float(tch[t]), float(cch[t]), float(pch[t])],
                              idx={s.name: vp.indices(t, M, a.mem_stride, s, cams, tac, cam0, int(pl["ref"]), on) for s in specs}))
     donors = vp.phase_donors(wins)
     plan = dict(episodes=eps_meta, specs=[dict(name=s.name, realism=s.realism) for s in specs],
-                windows=[dict(ep=w["ep"], t=w["t"], phase=w["phase"], onset=w["onset"], donor=donors[i],
+                windows=[dict(ep=w["ep"], t=w["t"], phase=w["phase"], phase_alt=w["phase_alt"], onset=w["onset"], donor=donors[i],
                               idx={k: dict(mem={v: x.tolist() for v, x in ix["mem"].items()}, state_t=ix["state_t"])
                                    for k, ix in w["idx"].items()}) for i, w in enumerate(wins)])
     json.dump(plan, open(os.path.join(a.out, "plan.json"), "w"), indent=1)
@@ -141,6 +146,7 @@ def main(argv):
             print(f"window {i + 1}/{len(wins)} ep {w['ep']} t {w['t']} {w['phase']}", flush=True)
     np.savez(os.path.join(a.out, "temporal.npz"), norm=np.array(out, np.float32), conds=np.array(names), realism=np.array(realism),
              ep=[w["ep"] for w in wins], t=[w["t"] for w in wins], phase=np.array([w["phase"] for w in wins]),
+             phase_alt=np.array([w["phase_alt"] for w in wins]),
              contact=[w["contact"] for w in wins], innov=np.array([w["innov"] for w in wins]), lat=np.array(lat_all, np.float32),
              feat_tac=np.array(feat_tac, np.float32), seeds=a.seeds, steps=n)
     json.dump(dict(argv=argv, time=datetime.datetime.now().isoformat(), torch=torch.__version__,

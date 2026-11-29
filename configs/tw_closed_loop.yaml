@@ -15,8 +15,10 @@ stages:
     tac_none_both: [{kind: no_contact, modality: tactile, apply_at: both}]
     tac_delay5: [{kind: delay, modality: tactile, d: 5, apply_at: both}]
     tac_freeze_onset: [{kind: freeze, modality: tactile, apply_at: both}]
-    cam_none_both: [{kind: no_contact, modality: camera, apply_at: both}]
     cam_delay5: [{kind: delay, modality: camera, d: 5, apply_at: both}]
+    # 2x2 factorial (PAPER_PLAN.md section 1): "camera" in the N0-TWAM adapter covers every camera key (top, wrist_l)
+    vis_none_both: [{kind: no_contact, modality: camera, apply_at: both}]
+    touchvis_none_both: [{kind: no_contact, modality: tactile, apply_at: both}, {kind: no_contact, modality: camera, apply_at: both}]
   E4_sensor:                   # sensor degradation (client side, no simulator change); run with native for reference
     tac_noise10: [{kind: noise, modality: tactile, level: 10, apply_at: both}]
     tac_gain07: [{kind: gain, modality: tactile, level: 0.7, apply_at: both}]

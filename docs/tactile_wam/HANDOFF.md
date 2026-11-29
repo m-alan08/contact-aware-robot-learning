@@ -1,4 +1,8 @@
-# Handoff: tactile WAM interpretability (E1-E4) for Praneeth
+# Handoff: tactile WAM interpretability (E1-E5) for Praneeth
+
+> **Revision 2: the run order and exact commands are in [EXPERIMENT_QUEUE.md](EXPERIMENT_QUEUE.md).** It supersedes
+> the sections below where they differ: the version check and the native-reproduction gates now come first; E1 needs
+> `--proprio_label`; E4 runs through `eval_shift.py`; E5 uses UniVTAC's released ACT checkpoints through `ACTiv`.
 
 Branch `claude/tactile-wam-temporal` (from `direction/low-compute-tactile` at `d5622bc`). New files only:
 `scripts/tactile_wam/`, `scripts/vtam/temporal.py`, `configs/tw_closed_loop.yaml`, `tests/test_tactile_wam.py`, and

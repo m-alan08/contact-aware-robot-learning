@@ -206,3 +206,176 @@ def test_failure_categories():
     assert rec["category"] == "never_contacted" and not rec["success"]
     rec, _, _ = run_episode(dict(), FakeTask(contact_after=2), transport=FakeTransport(fail_commit=True))
     assert rec["category"] == "protocol_error"
+
+
+# ------------------------------------------------------------------ shift patch (fake UniVTAC classes)
+def _fake_univtac():
+    import types as T
+
+    class Contact:
+        default_friction_ratio = 2.0
+
+    def make_cfg():
+        cfg = T.SimpleNamespace(uipc_sim=T.SimpleNamespace(contact=Contact()), random_texture=False,
+                                sim=T.SimpleNamespace(physics_material=T.SimpleNamespace(static_friction=2.0, dynamic_friction=2.0)),
+                                light=T.SimpleNamespace(spawn=T.SimpleNamespace(intensity=3000.0)))
+        return cfg
+
+    class BaseTask:
+        def __init__(self, cfg):
+            self.cfg, self.metadata = cfg, {}
+
+    class ActorManager:
+        def __init__(self):
+            self.added = {}
+
+        def add_from_usd_file(self, name, asset_path, pose, constitution_cfg=None, density=1e3):
+            self.added[name] = density
+
+    tac_mod = T.ModuleType("envs.sensors.tactile")
+    tac_mod.create_tactile_cfg = lambda: T.SimpleNamespace(gelpad_cfg=T.SimpleNamespace(constitution_cfg=T.SimpleNamespace(youngs_modulus=0.1)))
+    return make_cfg, BaseTask, ActorManager, tac_mod
+
+
+def test_shift_patch_scales_only_what_it_says():
+    import univtac_shift as us
+    make_cfg, BT, AM, tac = _fake_univtac()
+    prov = us.install("friction_low", "pull_out_key", BT, AM, modules={"t": tac})
+    t = BT(make_cfg())
+    assert t.cfg.uipc_sim.contact.default_friction_ratio == 1.0 and t.cfg.sim.physics_material.static_friction == 1.0
+    assert t.cfg.light.spawn.intensity == 3000.0 and t.metadata["shift"]["level"] == "friction_low"
+    am = AM(); am.add_from_usd_file("key", "Key.usd", None, density=10); am.add_from_usd_file("slot", "S.usd", None, density=1e5)
+    assert am.added == {"key": 10, "slot": 1e5}                      # friction level leaves mass alone
+
+
+def test_mass_gel_identity_and_nominal():
+    import univtac_shift as us
+    make_cfg, BT, AM, tac = _fake_univtac()
+    us.install("mass_high", "insert_hole", BT, AM, modules={"t": tac})
+    am = AM(); am.add_from_usd_file("prism", "P.usd", None, density=10); am.add_from_usd_file("slot", "S.usd", None, density=1e5)
+    assert am.added == {"prism": 30, "slot": 1e5}
+    make_cfg, BT, AM, tac = _fake_univtac()
+    us.install("gel_stiff", "insert_hole", BT, AM, modules={"t": tac})
+    assert tac.create_tactile_cfg().gelpad_cfg.constitution_cfg.youngs_modulus == 0.2
+    make_cfg, BT, AM, tac = _fake_univtac()
+    us.install("identity", "insert_hole", BT, AM, modules={"t": tac})
+    t = BT(make_cfg())
+    assert t.cfg.uipc_sim.contact.default_friction_ratio == 2.0 and tac.create_tactile_cfg().gelpad_cfg.constitution_cfg.youngs_modulus == 0.1
+    make_cfg, BT, AM, tac = _fake_univtac()
+    orig = BT.__init__
+    us.install("nominal", "insert_hole", BT, AM, modules={"t": tac})
+    assert BT.__init__ is orig                                        # nominal installs nothing
+
+
+def test_occlusion_operator():
+    o = iv.StreamIntervention(iv.Spec("occlude", "camera", level=0.25))
+    out = o(np.zeros((8, 4, 3), np.uint8))
+    assert (out[6:] == 128).all() and (out[:6] == 0).all()
+
+
+# ------------------------------------------------------------------ Isaac Sim version check
+def _build_task_pool_count(T):
+    """Re-implementation of N0-TWAM build_task_pool.collect_samples' row count for one episode (frame ids 3i)."""
+    frame_ids = list(range(0, T, 3))
+    L = (len(frame_ids) - 1) // 4 + 1
+    anchors = [frame_ids[min(i * 4, len(frame_ids) - 1)] for i in range(L)]
+    return sum(min(12, T - anchors[k - 1]) for k in range(1, L) if anchors[k - 1] < T)
+
+
+def test_version_check_reproduces_the_sample_count(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    import json
+    import check_sim_version as cv
+    for T in (37, 200, 251):
+        assert cv.samples_for(T, False) == _build_task_pool_count(T)
+    lens = {"isaac45": [200, 230, 180], "isaac51": [300, 280, 310]}
+    for v, ls in lens.items():
+        d = tmp_path / v / "insert_hole" / "hdf5"; d.mkdir(parents=True)
+        for i, T in enumerate(ls):
+            with h5py.File(d / f"{i}.hdf5", "w") as h:
+                ee = np.zeros((T, 7)); ee[:, 3] = 1; ee[:, 2] = np.linspace(0.3, 0.2, T)
+                h["embodiment/ee"] = ee; h["embodiment/joint"] = np.zeros((T, 9))
+    rep = dict(samples=sum(_build_task_pool_count(T) for T in lens["isaac45"]), episodes=3, q01_raw=[0] * 20, q99_raw=[0] * 20)
+    (tmp_path / "norm").mkdir(); (tmp_path / "norm" / "insert_hole.norm_stat_raw_report.json").write_text(json.dumps(rep))
+    out = cv.check(tmp_path / "norm", tmp_path, ["insert_hole"])
+    assert out["insert_hole"]["closer"] == "isaac45" and out["insert_hole"]["isaac45"]["samples_rel_err"] == 0
+
+
+# ------------------------------------------------------------------ factorial, primaries, statistics
+def test_factorial_vision_covers_all_rgb_views():
+    views = ["realsense_0", "realsense_1", "gelsight"]
+    ix = vp.indices(200, 4, 20, iv.Spec("delay", "vision", d=20), views, "gelsight", "realsense_0", 5, None)
+    assert (ix["mem"]["realsense_1"] == ix["mem"]["realsense_0"]).all() and (ix["mem"]["gelsight"] == 200 - 20 * np.arange(3, -1, -1)).all()
+    ix = vp.indices(200, 4, 20, iv.Spec("delay", "touchvision", d=20), views, "gelsight", "realsense_0", 5, None)
+    assert all((ix["mem"][v] == 180 - 20 * np.arange(3, -1, -1)).all() for v in views)
+    names = {s.name for s in iv.plan()}
+    assert {"tactile:no_contact", "vision:no_contact", "touchvision:no_contact", "touchvision:delay_20"} <= names
+
+
+def _primary_run(effect_onset: float, n_ep=8, per=6, seed=0):
+    r = np.random.default_rng(seed)
+    conds = ["native", "tactile:no_contact", "tactile:delay_20", "vision:no_contact", "touchvision:no_contact", "native_rep"]
+    N = n_ep * per
+    phase = np.array((["onset", "free", "sustained"] * per)[:per] * n_ep)
+    base = r.normal(0, 1, (N, 1, 1, 54, 26))
+    noise = lambda: r.normal(0, 0.1, (N, 1, 4, 54, 26))
+    on = (phase == "onset")[:, None, None, None, None]
+    norm = np.concatenate([base + noise(), base + noise() + on * effect_onset * 0.1, base + noise(), base + noise(),
+                           base + noise() + on * effect_onset * 0.1, base + noise()], axis=1)
+    return dict(norm=norm, conds=np.array(conds), ep=np.repeat(np.arange(n_ep), per), phase=phase, innov=r.random((N, 3)))
+
+
+def test_primaries_detect_a_planted_effect_and_do_not_call_nulls_absent():
+    res = an.primaries(_primary_run(4.0))["contrasts"]
+    assert res["P1 touch no-contact at onset, joints (vs native_rep)"]["verdict"] == "detected"
+    null = an.primaries(_primary_run(0.0))["contrasts"]
+    assert all(v["verdict"] != "detected" for v in null.values())
+    assert all(v["verdict"] in ("not detected (inconclusive)", "equivalent to 0 within SESOI") for v in null.values())
+
+
+def test_sign_flip_exact_and_holm():
+    assert an.sign_flip_p(np.ones(8)) == 2 / 256
+    assert an.holm([0.01, 0.04, 0.5]) == [0.03, 0.08, 0.5]
+
+
+def test_closed_loop_factorial_signatures():
+    import closed_loop_stats as cs
+    seeds = range(60)
+    nat = {s: True for s in seeds}
+    # redundancy: either modality alone suffices; removing both fails
+    red = cs.summarize(dict(native=nat, T=dict(nat), V=dict(nat), TV={s: False for s in seeds}))["factorial"]
+    assert red["D_T"] == 0 and red["interaction"] == 1.0 and red["interaction_ci95"][0] > 0
+    # complementarity: each is necessary
+    comp = cs.summarize(dict(native=nat, T={s: False for s in seeds}, V={s: False for s in seeds}, TV={s: False for s in seeds}))["factorial"]
+    assert comp["interaction"] == -1.0
+    eq = cs.summarize(dict(native=nat, T=dict(nat)))["paired"]["T"]
+    assert eq["drop"] == 0 and eq["equivalent_within_sesoi"]
+
+
+def test_univtac_log_parsing(tmp_path):
+    import closed_loop_stats as cs
+    p = tmp_path / "log"
+    p.write_text("[1  ] Seed 1000000 failed after 2 s.\n[2  ] Seed 1000001 success after 3 s.\n")
+    assert cs.load(str(p)) == {1000000: False, 1000001: True}
+
+
+def test_proprio_labels_and_kappa():
+    T = 300
+    state = np.zeros((T, 16)); state[:, 6] = 0.08; state[100:200, 6] = 0.01        # gripper closes 100..199
+    c = ph.proprio_contact(state, "gripper")
+    assert c[150] and not c[50] and not c[250]
+    assert ph.kappa(c, c) == 1.0 and ph.kappa(c, ~c) < 0
+
+
+def test_obs_intervention_on_univtac_dict():
+    import obs_iv
+    o = lambda t: {"observation": {"head": {"rgb": np.full((2, 2, 3), t, np.uint8)}, "wrist": {"rgb": np.full((2, 2, 3), t, np.uint8)}},
+                   "tactile": {"left_tactile": {"rgb_marker": np.full((2, 2, 3), t, np.uint8), "depth": np.full((2, 2), 10.0)},
+                               "right_tactile": {"rgb_marker": np.full((2, 2, 3), t, np.uint8), "depth": np.full((2, 2), 10.0)}},
+                   "embodiment": {"joint": np.full(9, t, float)}}
+    w = obs_iv.ObsIntervention([dict(kind="no_contact", modality="tactile"), dict(kind="delay", modality="vision", d=2)])
+    outs = [w(o(t)) for t in range(5)]
+    assert {int(x["tactile"]["left_tactile"]["rgb_marker"][0, 0, 0]) for x in outs} == {0}
+    assert [int(x["observation"]["wrist"]["rgb"][0, 0, 0]) for x in outs] == [0, 0, 0, 1, 2]
+    assert int(o(4)["tactile"]["left_tactile"]["rgb_marker"][0, 0, 0]) == 4               # the input dict is not mutated
+    assert [int(x["embodiment"]["joint"][0]) for x in outs] == [0, 1, 2, 3, 4]

@@ -36,8 +36,10 @@ def indices(t: int, M: int, stride: int, spec: iv.Spec, views: Sequence[str], ta
         if spec.modality == "proprio":
             state_t = int(t - spec.d) if spec.kind == "delay" else int(min(t, (onset - 1) if onset is not None else mem[0]))
         else:
-            v = tac_view if spec.modality == "tactile" else cam_view
-            by_view[v] = iv.remap(mem, spec, ref, onset)
+            targets = {"tactile": [tac_view], "camera": [cam_view], "vision": [v for v in views if v != tac_view],
+                       "touchvision": list(views)}[spec.modality]
+            for v in targets:
+                by_view[v] = iv.remap(mem, spec, ref, onset)
     for v in views:
         assert (by_view[v] <= t).all(), "no future frames"
     return dict(mem=by_view, state_t=state_t)

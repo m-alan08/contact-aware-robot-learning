@@ -83,3 +83,31 @@ def reference_frame(contact: np.ndarray) -> int:
     c = np.asarray(contact, bool)
     first = next((t for t in range(len(c)) if c[t]), None)
     return 0 if not first else first - 1
+
+
+def proprio_contact(state: np.ndarray, mode: str, closed_low: bool = True) -> np.ndarray:
+    """An INDEPENDENT contact proxy from proprioception (no tactile input), for cross-checking the GelSight labels on
+    recorded data. VTAM state layout: 6 joints, gripper, TCP xyz (mm), rot6d (scripts/vtam/NOTES.md).
+      gripper  grasping tasks (chip): in contact while the gripper is closed and no longer closing.
+      tcp_z    tool-held surface tasks (wipe): in contact while the TCP is within 3 mm of its episode minimum height.
+    Both are proxies with their own errors (a closed gripper can be empty; a low TCP need not touch), so they are a
+    second opinion, not ground truth. In simulation use the simulator's contact or geometry state instead."""
+    s = np.asarray(state, float)
+    if mode == "gripper":
+        g = s[:, 6]
+        lo, hi = np.quantile(g, 0.05), np.quantile(g, 0.95)
+        closed = (g < lo + 0.3 * (hi - lo)) if closed_low else (g > hi - 0.3 * (hi - lo))   # check the sign convention per dataset
+        still = np.r_[True, np.abs(np.diff(g)) < 0.02 * (hi - lo + 1e-9)]
+        return closed & still
+    if mode == "tcp_z":
+        z = s[:, 9]
+        return z < np.min(z) + 3.0
+    raise ValueError(mode)
+
+
+def kappa(a: np.ndarray, b: np.ndarray) -> float:
+    """Cohen's kappa between two binary label sequences."""
+    a, b = np.asarray(a, bool), np.asarray(b, bool)
+    po = float(np.mean(a == b))
+    pe = float(np.mean(a) * np.mean(b) + np.mean(~a) * np.mean(~b))
+    return (po - pe) / (1 - pe) if pe < 1 else float("nan")

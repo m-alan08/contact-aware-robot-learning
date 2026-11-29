@@ -22,6 +22,8 @@ Operators (``kind``):
   shuffle      the memory slots are reversed (temporal order destroyed, content kept)
   noise        (stream) additive Gaussian pixel noise, sigma in grey levels (sensor degradation; seeded per stream)
   gain         (stream) multiplicative illumination change (sensor degradation, e.g. LED ageing)
+  occlude      (stream) a grey band over the lower `level` fraction of the image (rendering-level occlusion of the
+               workspace in a camera view; not a physical occluder)
 """
 from __future__ import annotations
 
@@ -33,13 +35,14 @@ import numpy as np
 
 REALISM = {"native": "none", "delay": "naturalistic", "freeze": "naturalistic", "no_contact": "naturalistic",
            "stale_cur": "naturalistic", "no_hist": "naturalistic", "ref_frame": "naturalistic",
-           "shuffle": "unnatural", "donor": "cross_episode", "noise": "sensor_degradation", "gain": "sensor_degradation"}
+           "shuffle": "unnatural", "donor": "cross_episode", "noise": "sensor_degradation", "gain": "sensor_degradation",
+           "occlude": "visual_occlusion"}
 
 
 @dataclasses.dataclass(frozen=True)
 class Spec:
     kind: str                       # one of REALISM, or ref_frame with slot
-    modality: str = "tactile"       # tactile | camera | proprio
+    modality: str = "tactile"       # tactile | camera (one RGB view) | vision (all RGB views) | touchvision (all views) | proprio
     d: int = 0                      # delay / staleness in frames
     slot: int = -1                  # ref_frame: which memory slot
     anchor: str = "onset"           # freeze: onset (last pre-contact frame) | window (freeze at the window's oldest frame)
@@ -48,7 +51,7 @@ class Spec:
     @property
     def name(self) -> str:
         extra = {"delay": f"{self.d}", "stale_cur": f"{self.d}", "ref_frame": f"{self.slot}", "freeze": self.anchor,
-                 "noise": f"{self.level:g}", "gain": f"{self.level:g}"}.get(self.kind, "")
+                 "noise": f"{self.level:g}", "gain": f"{self.level:g}", "occlude": f"{self.level:g}"}.get(self.kind, "")
         return f"{self.modality}:{self.kind}" + (f"_{extra}" if extra else "")
 
     @property
@@ -115,6 +118,11 @@ class StreamIntervention:
             return self.buf[max(0, len(self.buf) - 1 - self.spec.d)]
         if k == "no_contact":
             return self.ref
+        if k == "occlude":
+            f = np.array(frame, copy=True)
+            h = f.shape[0]
+            f[int(round(h * (1 - self.spec.level))):] = 128
+            return f
         if k in ("noise", "gain"):
             f = np.asarray(frame, np.float32)
             if k == "noise":
@@ -145,4 +153,13 @@ def plan(modalities=("tactile", "camera", "proprio"), delays=(5, 10, 20, 40), sl
                 Spec("shuffle", mod)]
         out += [Spec("stale_cur", mod, d=d) for d in (20, 40)]
         out += [Spec("ref_frame", mod, slot=j) for j in slots]
-    return out
+    return out + factorial()
+
+
+FACTORIAL_OPS = (dict(kind="no_contact"), dict(kind="freeze"), dict(kind="delay", d=20))
+
+
+def factorial() -> List[Spec]:
+    """2x2 modality factorial for each operator: touch alone (in plan() already), all vision, and both. 'vision'
+    covers every RGB view, so a second camera cannot stand in for the intervened one."""
+    return [Spec(o["kind"], mod, d=o.get("d", 0)) for o in FACTORIAL_OPS for mod in ("vision", "touchvision")]
