@@ -1,0 +1,15 @@
+# N0-TWAM in UniVTAC (scripts/tactile_wam/univtac_twam.py). One server per task and per step-count arm.
+policy_name: N0TWAM
+seed: 0
+instruction_type: seen
+instuction_file: null
+host: 127.0.0.1
+port: 29601
+prompts_json: null          # set to <n0-twam-univtac-delta>/norm/PROMPTS.json, or give `prompt` verbatim
+tactile_key: rgb            # the released UniVTAC checkpoints were trained on marker-less rgb (model card)
+exec_slots: 0               # 0 = every slot of each frame; smaller = re-plan more often (frequency arm)
+keyframes_per_frame: 4      # NeoSim reference value (closed_loop_client.py)
+keyframe_rule: uniform      # uniform | touch
+interventions: []           # e.g. [{kind: delay, modality: tactile, d: 5, apply_at: both}]
+log_root: eval_result/n0twam_logs
+run_name: native

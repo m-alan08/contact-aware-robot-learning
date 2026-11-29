@@ -1,0 +1,26 @@
+# E3/E4 closed-loop arms for N0-TWAM in UniVTAC (docs/tactile_wam/PAPER_PLAN.md). Each arm is one deploy.yml that
+# differs from "native" only in `interventions` (or exec_slots / keyframe_rule for the PR #16 scheduling arms).
+# python scripts/tactile_wam/make_arms.py --config configs/tw_closed_loop.yaml --univtac $UNIVTAC --stage E3
+base: {host: 127.0.0.1, tactile_key: rgb, exec_slots: 0, keyframes_per_frame: 4, keyframe_rule: uniform}
+tasks:                         # one N0-TWAM multitask_server per task (port), prompts verbatim from norm/PROMPTS.json
+  insert_hole: {port: 29601, prompt: "Precision peg-in-hole insertion"}
+  pull_out_key: {port: 29602, prompt: "Untwist and extract a key from a lock"}
+  insert_HDMI: {port: 29603, prompt: "Insert an HDMI connector into a port"}
+seeds: {start: 100000, n: 50}  # UniVTAC eval seeds (expert-checked by eval_policy.py), identical for every arm
+stages:
+  E3:                          # where in time does touch matter: current vs history, matched camera control
+    native: []
+    tac_none_current: [{kind: no_contact, modality: tactile, apply_at: current}]
+    tac_none_history: [{kind: no_contact, modality: tactile, apply_at: history}]
+    tac_none_both: [{kind: no_contact, modality: tactile, apply_at: both}]
+    tac_delay5: [{kind: delay, modality: tactile, d: 5, apply_at: both}]
+    tac_freeze_onset: [{kind: freeze, modality: tactile, apply_at: both}]
+    cam_none_both: [{kind: no_contact, modality: camera, apply_at: both}]
+    cam_delay5: [{kind: delay, modality: camera, d: 5, apply_at: both}]
+  E4_sensor:                   # sensor degradation (client side, no simulator change); run with native for reference
+    tac_noise10: [{kind: noise, modality: tactile, level: 10, apply_at: both}]
+    tac_gain07: [{kind: gain, modality: tactile, level: 0.7, apply_at: both}]
+    cam_noise10: [{kind: noise, modality: camera, level: 10, apply_at: both}]
+  S16:                         # PR #16 scheduling arms at chunk granularity (the protocol forbids mid-chunk interruption)
+    replan_half: {exec_slots: 6}
+    keyframes_touch: {keyframe_rule: touch}
