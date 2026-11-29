@@ -1,0 +1,5 @@
+{
+ "source": "/Users/alanmozhoor/Documents/contact-aware-robot-learning/.claude/worktrees/contact-conditioned-reflexes-23bf72/results/cd/c4_specific.json",
+ "episodes_needed_for_80pct": {},
+ "note": "sd from bootstrap CI half-width x sqrt(n); n assumed 8 if unreported"
+}

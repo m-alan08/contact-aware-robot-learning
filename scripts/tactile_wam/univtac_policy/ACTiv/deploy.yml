@@ -1,0 +1,9 @@
+# UniVTAC ACT (released checkpoints) + observation interventions. TRAIN_CONFIG / EP_NUM env as for policy/ACT.
+policy_name: ACTiv
+seed: 0
+ckpt_setting: 50
+instruction_type: seen
+instuction_file: null
+interventions: []       # e.g. [{kind: no_contact, modality: tactile}, {kind: no_contact, modality: vision}]
+log_root: eval_result/activ_logs
+run_name: native

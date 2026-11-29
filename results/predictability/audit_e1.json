@@ -1,0 +1,456 @@
+{
+ "chip": {
+  "windows": 92,
+  "frac_windows_with_duplicate_slots": 0.0,
+  "current_slot_staleness_frames": {
+   "mean": 1.0434782608695652,
+   "max": 3
+  },
+  "natural_tactile_change_per_update": 0.0008209905354306102,
+  "interventions": {
+   "tactile:delay_3": {
+    "frac_slots_unchanged": 0.021739130434782608,
+    "frac_slots_same_sensor_update": 0.021739130434782608,
+    "mean_abs_pixel_change": 0.0007983689726603662,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_6": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.0009288999179894429,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.001351712768867045,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_30": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.0018662535256463225,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.001722343085693074,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:freeze_window": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.001722343085693074,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:no_contact": {
+    "frac_slots_unchanged": 0.08695652173913043,
+    "frac_slots_same_sensor_update": 0.08695652173913043,
+    "mean_abs_pixel_change": 0.0018853532547718319,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:no_hist": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.0018616052219168405,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:shuffle": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.001982090229791103,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:stale_cur_15": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.000446102989530039,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:stale_cur_30": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.0005670146911933957,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_0": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.0005373972907482707,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_1": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.0004451421042651181,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_2": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.00046153955760098103,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_3": {
+    "frac_slots_unchanged": 0.8369565217391305,
+    "frac_slots_same_sensor_update": 0.8369565217391305,
+    "mean_abs_pixel_change": 0.0004412742959887154,
+    "frac_windows_no_change": 0.34782608695652173
+   },
+   "camera:delay_3": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.004559782481721967,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_6": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.006356515957083067,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.009986191402118571,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_30": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.014326136232778916,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.012574401467724743,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:freeze_window": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.012574401467724743,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:no_contact": {
+    "frac_slots_unchanged": 0.07608695652173914,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.011704292223009321,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:no_hist": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.01186616450887295,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:shuffle": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.01656568094926036,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:stale_cur_15": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.002085362698973926,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:stale_cur_30": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.0034869789736188504,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_0": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.0020573097198908013,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_1": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.0026904797474423463,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_2": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.0033002208498225587,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_3": {
+    "frac_slots_unchanged": 0.8260869565217391,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.003656281860616139,
+    "frac_windows_no_change": 0.30434782608695654
+   },
+   "vision:no_contact": {
+    "frac_slots_unchanged": 0.07608695652173914,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.011704292223009321,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:no_contact": {
+    "frac_slots_unchanged": 0.08695652173913043,
+    "frac_slots_same_sensor_update": 0.08695652173913043,
+    "mean_abs_pixel_change": 0.0018853532547718319,
+    "frac_windows_no_change": 0.0
+   },
+   "vision:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.012574401467724743,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.001722343085693074,
+    "frac_windows_no_change": 0.0
+   },
+   "vision:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.009986191402118571,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.001351712768867045,
+    "frac_windows_no_change": 0.0
+   }
+  }
+ },
+ "wipe": {
+  "windows": 48,
+  "frac_windows_with_duplicate_slots": 0.0,
+  "current_slot_staleness_frames": {
+   "mean": 0.8333333333333334,
+   "max": 2
+  },
+  "natural_tactile_change_per_update": 0.004781102761626244,
+  "interventions": {
+   "tactile:delay_3": {
+    "frac_slots_unchanged": 0.005208333333333333,
+    "frac_slots_same_sensor_update": 0.005208333333333333,
+    "mean_abs_pixel_change": 0.0054613567735941615,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_6": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.008988011972784685,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.01676018761645537,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:delay_30": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.026608230307222886,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.021592377094445208,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:freeze_window": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.021592377094445208,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:no_contact": {
+    "frac_slots_unchanged": 0.005208333333333333,
+    "frac_slots_same_sensor_update": 0.005208333333333333,
+    "mean_abs_pixel_change": 0.027958689409085007,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:no_hist": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.023294340737872215,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:shuffle": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.02899723156224354,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:stale_cur_15": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.005374969978523343,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:stale_cur_30": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.008043941701847265,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_0": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.00704355025542706,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_1": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.006580667009075114,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_2": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": 0.75,
+    "mean_abs_pixel_change": 0.0073276761677334434,
+    "frac_windows_no_change": 0.0
+   },
+   "tactile:ref_frame_3": {
+    "frac_slots_unchanged": 0.7552083333333334,
+    "frac_slots_same_sensor_update": 0.7552083333333334,
+    "mean_abs_pixel_change": 0.007006796152078702,
+    "frac_windows_no_change": 0.020833333333333332
+   },
+   "camera:delay_3": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.009155945134504387,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_6": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.014045260371252274,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.023586598186132807,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:delay_30": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.03368699240187804,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.02553919788139562,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:freeze_window": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.02553919788139562,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:no_contact": {
+    "frac_slots_unchanged": 0.005208333333333333,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.03420137679980447,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:no_hist": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.0263580396422185,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:shuffle": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.03233948507113382,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:stale_cur_15": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.006150169927423121,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:stale_cur_30": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.008991981371461103,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_0": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.008275316995423054,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_1": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.00815998189621799,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_2": {
+    "frac_slots_unchanged": 0.75,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.008904464382794686,
+    "frac_windows_no_change": 0.0
+   },
+   "camera:ref_frame_3": {
+    "frac_slots_unchanged": 0.7552083333333334,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.00886161352294342,
+    "frac_windows_no_change": 0.020833333333333332
+   },
+   "vision:no_contact": {
+    "frac_slots_unchanged": 0.005208333333333333,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.03420137679980447,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:no_contact": {
+    "frac_slots_unchanged": 0.005208333333333333,
+    "frac_slots_same_sensor_update": 0.005208333333333333,
+    "mean_abs_pixel_change": 0.027958689409085007,
+    "frac_windows_no_change": 0.0
+   },
+   "vision:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.02553919788139562,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:freeze_onset": {
+    "frac_slots_unchanged": 0.25,
+    "frac_slots_same_sensor_update": 0.25,
+    "mean_abs_pixel_change": 0.021592377094445208,
+    "frac_windows_no_change": 0.0
+   },
+   "vision:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": null,
+    "mean_abs_pixel_change": 0.023586598186132807,
+    "frac_windows_no_change": 0.0
+   },
+   "touchvision:delay_15": {
+    "frac_slots_unchanged": 0.0,
+    "frac_slots_same_sensor_update": 0.0,
+    "mean_abs_pixel_change": 0.01676018761645537,
+    "frac_windows_no_change": 0.0
+   }
+  }
+ }
+}
