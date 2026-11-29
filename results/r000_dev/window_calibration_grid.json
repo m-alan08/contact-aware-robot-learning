@@ -1,0 +1,290 @@
+[
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.833,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.833,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    0.8,
+    1.0
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.833,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.333,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.0,
+    1.2
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.167,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 1.2,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.0,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 2.5,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.5,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.2,
+    1.35
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.333,
+  "valid": false
+ },
+ {
+  "cell": {
+   "disturb_g": [
+    1.2,
+    1.4
+   ],
+   "damage_max": 5.0,
+   "soft": [
+    1.35,
+    1.5
+   ]
+  },
+  "p_safe": 0.0,
+  "oracle": 0.5,
+  "valid": false
+ }
+]

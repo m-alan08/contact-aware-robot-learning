@@ -1,0 +1,633 @@
+{
+ "note": "dev seeds 19000-19007, oracles and matched non-reactive baselines only (no reflex arm run on this family); O_anticipate rerun after the grasp-engagement fix",
+ "arms": {
+  "slip_ul/O_anticipate": {
+   "n": 8,
+   "success": 0.875,
+   "success_ci": [
+    0.625,
+    1.0
+   ],
+   "drops_per_ep": 0.125,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 2.34,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.8,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul/O_static": {
+   "n": 8,
+   "success": 0.875,
+   "success_ci": [
+    0.625,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 2.35,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.1,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul/P0_none": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 1.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul/P_safe": {
+   "n": 8,
+   "success": 0.625,
+   "success_ci": [
+    0.25,
+    0.875
+   ],
+   "drops_per_ep": 1.375,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.5,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul/P_slip_probe": {
+   "n": 8,
+   "success": 0.375,
+   "success_ci": [
+    0.0,
+    0.75
+   ],
+   "drops_per_ep": 0.75,
+   "crushed": 0.625,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.79,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.3,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul/P_static_mid": {
+   "n": 8,
+   "success": 0.875,
+   "success_ci": [
+    0.625,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 2.21,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.3,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/O_anticipate": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.19,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/O_static": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.2,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/P0_none": {
+   "n": 8,
+   "success": 0.375,
+   "success_ci": [
+    0.0,
+    0.75
+   ],
+   "drops_per_ep": 0.75,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 49.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/P_safe": {
+   "n": 8,
+   "success": 1.0,
+   "success_ci": [
+    1.0,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.07,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.3,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/P_slip_probe": {
+   "n": 8,
+   "success": 0.875,
+   "success_ci": [
+    0.625,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 3.1,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.9,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_calm/P_static_mid": {
+   "n": 8,
+   "success": 0.75,
+   "success_ci": [
+    0.5,
+    1.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.25,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 2.6,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.2,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/O_anticipate": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 1.375,
+   "crushed": 0.875,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 5.61,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/O_static": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 1.0,
+   "crushed": 0.75,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 4.9,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/P0_none": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/P_safe": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 3.5,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 51.8,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/P_slip_probe": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 5.5,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 41.0,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_fragile/P_static_mid": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 0.0,
+   "crushed": 0.875,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 5.38,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 27.8,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/O_anticipate": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 2.125,
+   "crushed": 0.875,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 6.06,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/O_static": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 2.0,
+   "crushed": 0.75,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 5.74,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 51.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/P0_none": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 0.875,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/P_safe": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 2.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 52.6,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/P_slip_probe": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 2.125,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 41.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_heavy/P_static_mid": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 1.875,
+   "crushed": 0.875,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 8.49,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 51.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/O_anticipate": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 1.875,
+   "crushed": 0.75,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 8.71,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.2,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/O_static": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 1.875,
+   "crushed": 0.75,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 8.16,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 51.3,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/P0_none": {
+   "n": 8,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.0
+   ],
+   "drops_per_ep": 2.75,
+   "crushed": 0.0,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 50.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/P_safe": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 2.375,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 52.4,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/P_slip_probe": {
+   "n": 8,
+   "success": 0.125,
+   "success_ci": [
+    0.0,
+    0.375
+   ],
+   "drops_per_ep": 2.375,
+   "crushed": 0.125,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 0.0,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 41.5,
+   "engine_or_tool_errors": 0
+  },
+  "slip_ul_lowfric/P_static_mid": {
+   "n": 8,
+   "success": 0.25,
+   "success_ci": [
+    0.0,
+    0.625
+   ],
+   "drops_per_ep": 1.375,
+   "crushed": 0.75,
+   "damage_mean": 0.0,
+   "max_slip_mm_med": 8.37,
+   "fires_per_ep": 0.0,
+   "false_per_fire": null,
+   "false_per_min": 0.0,
+   "latency_med_s": null,
+   "sim_time_med_s": 28.7,
+   "engine_or_tool_errors": 0
+  }
+ },
+ "go_no_go": {
+  "per_condition": {
+   "slip_ul": {
+    "oracle_anticipate": 0.875,
+    "oracle_static": 0.875,
+    "best_matched_nonreactive": "P_static_mid",
+    "best_matched_nonreactive_success": 0.875,
+    "need": 0.0,
+    "need_ci": [
+     -0.375,
+     0.375
+    ],
+    "need_full_info": 0.0,
+    "best_established_reactive": null,
+    "headroom_over_established": null,
+    "feasible": true,
+    "need_reactive": false
+   },
+   "slip_ul_calm": {
+    "oracle_anticipate": 1.0,
+    "oracle_static": 1.0,
+    "best_matched_nonreactive": "P_safe",
+    "best_matched_nonreactive_success": 1.0,
+    "need": 0.0,
+    "need_ci": [
+     0.0,
+     0.0
+    ],
+    "need_full_info": 0.0,
+    "best_established_reactive": null,
+    "headroom_over_established": null,
+    "feasible": true,
+    "need_reactive": false
+   },
+   "slip_ul_fragile": {
+    "oracle_anticipate": 0.125,
+    "oracle_static": 0.25,
+    "best_matched_nonreactive": "P_safe",
+    "best_matched_nonreactive_success": 0.25,
+    "need": -0.125,
+    "need_ci": [
+     -0.375,
+     0.0
+    ],
+    "need_full_info": -0.125,
+    "best_established_reactive": null,
+    "headroom_over_established": null,
+    "feasible": false,
+    "need_reactive": false
+   },
+   "slip_ul_heavy": {
+    "oracle_anticipate": 0.125,
+    "oracle_static": 0.25,
+    "best_matched_nonreactive": "P_static_mid",
+    "best_matched_nonreactive_success": 0.125,
+    "need": 0.0,
+    "need_ci": [
+     0.0,
+     0.0
+    ],
+    "need_full_info": -0.125,
+    "best_established_reactive": null,
+    "headroom_over_established": null,
+    "feasible": false,
+    "need_reactive": false
+   },
+   "slip_ul_lowfric": {
+    "oracle_anticipate": 0.25,
+    "oracle_static": 0.25,
+    "best_matched_nonreactive": "P_static_mid",
+    "best_matched_nonreactive_success": 0.25,
+    "need": 0.0,
+    "need_ci": [
+     0.0,
+     0.0
+    ],
+    "need_full_info": 0.0,
+    "best_established_reactive": null,
+    "headroom_over_established": null,
+    "feasible": false,
+    "need_reactive": false
+   }
+  },
+  "go_llm_stage1_gate": false,
+  "h0_1_autonomy": {},
+  "go_llm_stage2": false,
+  "rule": "go_llm_stage1_gate: some primary condition feasible (oracle >= 0.6) with need >= 0.15 (CI lower > 0.05); go_llm_stage2 additionally needs H0.1 on such a condition. Stage 1 (verification) does not depend on this."
+ }
+}
