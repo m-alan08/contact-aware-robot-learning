@@ -309,12 +309,12 @@ def test_factorial_vision_covers_all_rgb_views():
     ix = vp.indices(200, 4, 20, iv.Spec("delay", "touchvision", d=20), views, "gelsight", "realsense_0", 5, None)
     assert all((ix["mem"][v] == 180 - 20 * np.arange(3, -1, -1)).all() for v in views)
     names = {s.name for s in iv.plan()}
-    assert {"tactile:no_contact", "vision:no_contact", "touchvision:no_contact", "touchvision:delay_20"} <= names
+    assert {"tactile:no_contact", "vision:no_contact", "touchvision:no_contact", "touchvision:delay_15"} <= names
 
 
 def _primary_run(effect_onset: float, n_ep=8, per=6, seed=0):
     r = np.random.default_rng(seed)
-    conds = ["native", "tactile:no_contact", "tactile:delay_20", "vision:no_contact", "touchvision:no_contact", "native_rep"]
+    conds = ["native", "tactile:no_contact", "tactile:delay_15", "vision:no_contact", "touchvision:no_contact", "native_rep"]
     N = n_ep * per
     phase = np.array((["onset", "free", "sustained"] * per)[:per] * n_ep)
     base = r.normal(0, 1, (N, 1, 1, 54, 26))

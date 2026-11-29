@@ -139,7 +139,8 @@ def predict(model, Xa, ya, Xb, alpha):
 
 
 FEATS = {"AR-lin": ("ridge", ("H",)), "AR-nl": ("hgb", ("H",)), "VPA": ("ridge", ("V", "P", "A")),
-         "VPA+H": ("ridge", ("V", "P", "A", "H")), "VPA+H-nl": ("hgb", ("V", "P", "A", "H"))}
+         "VPA+H": ("ridge", ("V", "P", "A", "H")), "VPA+H-nl": ("hgb", ("V", "P", "A", "H")),
+         "VPA-nl": ("hgb", ("V", "P", "A"))}   # capacity-matched non-tactile control (audit, 2026-11-30)
 
 
 def cv_cell(eps, target, h, L, models, alphas=(0.1, 1, 10, 100, 1000), kvis=(8, 32)):

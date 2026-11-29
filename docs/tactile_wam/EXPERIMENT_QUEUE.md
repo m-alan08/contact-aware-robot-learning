@@ -1,5 +1,21 @@
 # Consolidated experiment queue (tactile WAM paper)
 
+> **Pre-experiment audit (2026-11-30): read `results/predictability/REPORT.md`, last two sections, first.** Changes that
+> affect execution:
+> 1. E1 delays are now whole 10 Hz GelSight updates (3/6/15/30 frames; stale-current 15/30; P2 = delay 15).
+> 2. Report input-normalised sensitivity next to every raw touch-vs-camera contrast (on chip, tactile perturbations
+>    are 5-10x smaller in pixels).
+> 3. Read no-contact and reference-frame operators in contact phases only.
+> 4. Wipe phase claims are not supported (labels unreliable); run wipe for phase-independent primaries only.
+> 5. After running E1, run `link_c4.py` on the volume (section 4b).
+>
+> **Recommended priority:**
+> 1. Steps 1-2 (version check, native ACT reproduction): they decide whether any closed-loop result is interpretable.
+> 2. Step 4 (E1, about 2.5-3 GPU-h): the cheapest test of whether VTAM uses touch at all, phase- and time-resolved.
+> 3. `link_c4.py` (CPU, minutes) on C-004's arrays.
+> 4. Step 3 (N0-TWAM native) and the closed-loop factorial, only after the gates.
+> 5. Shifts last.
+
 Run in this order. Each step names its gate (PAPER_PLAN.md section 7) and its expected output. Everything here is
 Praneeth's execution. Steps 0-1 are CPU. Paths: `$CAR` = this repo at `claude/tactile-wam-temporal`; `$UNIVTAC` = a
 clean UniVTAC checkout; `$N0` = an N0-TWAM clone (`f8b606b` audited); `$DATA` = UniVTAC dataset root; `$CKPT` =
@@ -92,6 +108,17 @@ python scripts/tactile_wam/analysis.py /workspace/out/t1_chip_full /workspace/ou
 
 **Read:** `primary` (P1-P6: verdict, mean, CIs, Holm p), then `primary_alt_labels`, `factorial`,
 `input_sensitivity`, and `descriptive`.
+
+## 4b. Predictability vs causal use on C-004 (CPU, on the volume)
+
+```bash
+cd /workspace/car && python scripts/tactile_wam/link_c4.py --task chip --c4 /workspace/out/c4_specific_chip_full --cache results/predictability --out results/predictability/link_chip.json
+```
+
+Repeat for wipe. If `results/predictability/feat_*.npz` is missing, regenerate it with
+`scripts/tactile_wam/run_predictability.sh` (downloads only the 16 C-004 episodes, about 1.4 GB).
+**Read:** `cur_tac_all.slope_std` with `p_within_episode_perm`, compared with the camera rows. An association that
+also holds for the camera swaps means "harder windows", not tactile use.
 
 ## 5. E3 + E5 factorial, closed loop (after the gates in steps 2-3)
 

@@ -126,3 +126,48 @@ absent; no extra download beyond the 16 C-004 episodes). Command:
 `python scripts/tactile_wam/link_c4.py --task chip --c4 /workspace/out/c4_specific_chip_full --cache results/predictability --out results/predictability/link_chip.json`
 (and wipe; wipe runs without the phase covariate). Note: C-004 windows are on 30 Hz frame indices; the GelSight at
 a window time is the last unique update, so unpredictability is computed on frames as stored.
+
+---
+
+# Final pre-experiment audit (2026-11-30)
+
+**E1 and the 10 Hz sensor** (`scripts/tactile_wam/audit_e1.py`, `audit_e1.json`; the exact E1 window planner on the
+C-004 episodes: 92 chip and 48 wipe windows).
+- VTAM's memory slots (stride 20 frames) always fall on 4 distinct GelSight updates: no duplicated tactile frames
+  inside the model's input in any window. The current slot is 1 frame stale on average (max 3).
+- E1 delays changed from 5/10/20/40 frames to whole sensor updates: 3/6/15/30 frames = 0.1/0.2/0.5/1.0 s; stale-current
+  15/30 frames; the factorial and primary P2 use delay 15 (0.5 s). A 1-update delay still leaves 2.2% (chip) and 0.5%
+  (wipe) of slots on the same update because update timing jitters.
+- Every operator changes the model input in every window, except reference-frame replacements in pre-contact windows
+  (the reference is itself pre-contact; e.g. 35% of chip windows for the current slot). Interpret no-contact and
+  reference-frame operators in contact phases only.
+- **Intervention sizes are not matched across modalities.** Chip: tactile pixel changes are 5-10x smaller than camera
+  changes for the same operator (delay 15: 0.0016 vs 0.0116), and about 1-2.5x the natural change between two sensor
+  updates. Wipe: about equal. Raw effect comparisons of touch vs camera on chip are therefore biased against touch;
+  report the input-normalised sensitivity (analysis.py) next to every raw contrast.
+
+**Capacity-matched nonlinear baselines** (`v3/capacity_matched_nl.json`; trees on vision + proprio + actions vs the same
+trees with tactile history, h 0.3 s, L 0.5 s).
+- The linear non-tactile baseline understated non-tactile predictability: chip dD median skill 0.27 (trees) vs 0.04
+  (ridge); wipe 0.25 vs 0.22.
+- With matched capacity the tactile-history increment on chip dD shrinks to +0.09 nMSE [-0.01, +0.22], 6/8 episodes,
+  p 0.16 (linear: +0.12, 8/8). Wipe dD: -0.20 [-1.05, +0.34]. Chip contact transitions keep a tactile increment:
+  AUROC 0.87 -> 0.94, +0.07 [+0.04, +0.11], 7/8, p 0.016 uncorrected (GelSight-labelled; grasp transitions are partly
+  commanded). Wipe transitions: not estimable.
+- **Revised interpretation:** the evidence for tactile complementarity in *deformation dynamics* does not survive a
+  capacity-matched baseline; what remains is a small, chip-only, label-dependent tactile contribution to predicting
+  contact transitions. Treat "touch is complementary to vision" as an open hypothesis for E1/E3, not a prior result.
+
+## Consolidated CPU findings (for the paper's preliminary section)
+1. GelSight is a 10 Hz sensor recorded at 30 Hz; VTAM's 4 memory slots see 4 distinct updates.
+2. Tactile appearance is well predicted by its own recent past and poorly by low-dimensional vision/proprio (v2);
+   most of that is appearance persistence.
+3. Tactile *dynamics* are weakly predictable from any source (skill about 0.1-0.4 at 0.3 s); the current tactile state
+   helps more at longer horizons; long history adds nothing.
+4. With capacity-matched nonlinear models, tactile history adds no detectable information about deformation change
+   beyond vision + proprio + actions; it adds a little for chip contact transitions.
+5. Wipe contact labels are unreliable (GelSight baseline never recovers; height proxy too narrow); chip labels agree
+   but partly by construction.
+6. C-004 had power only for main effects on wipe; touch-vs-camera specificity needs tens of episodes.
+7. E1 interventions are valid input changes but tactile and camera perturbations differ in size by up to 10x on chip.
+None of these is evidence that touch carries unique information, nor that VTAM uses it.

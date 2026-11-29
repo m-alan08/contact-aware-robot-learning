@@ -246,8 +246,8 @@ def primaries(d: Dict[str, np.ndarray], phase_key: str = "phase") -> Dict:
         add("P1 touch no-contact at onset, joints (vs native_rep)", j["tactile:no_contact"], onset, j["native_rep"])
         add("P3 touch no-contact at onset, gripper (vs native_rep)", g["tactile:no_contact"], onset, g["native_rep"])
         add("P5 phase specificity: touch no-contact onset minus free, joints", j["tactile:no_contact"], onset, j["tactile:no_contact"], free, True)
-    if have("tactile:delay_20", "native_rep"):
-        add("P2 touch delay 20 at onset, joints (vs native_rep)", j["tactile:delay_20"], onset, j["native_rep"])
+    if have("tactile:delay_15", "native_rep"):
+        add("P2 touch delay 15 frames (0.5 s, 5 sensor updates) at onset, joints (vs native_rep)", j["tactile:delay_15"], onset, j["native_rep"])
     if have("tactile:no_contact", "vision:no_contact", "touchvision:no_contact", "native_rep"):
         # each distance contains the sampler noise floor (~1 unit under no effect), so use excesses over native_rep:
         # (d_TV - r) - (d_T - r) - (d_V - r) = d_TV - d_T - d_V + r
@@ -275,7 +275,7 @@ def factorial_table(d: Dict[str, np.ndarray]) -> Dict:
     E = effects(d["norm"], conds)["joints"]
     eps, phase = np.asarray(d["ep"]), np.asarray(d["phase"]).astype(str)
     out = {}
-    for op in ("no_contact", "freeze_onset", "delay_20"):
+    for op in ("no_contact", "freeze_onset", "delay_15"):
         T, V, TV = f"tactile:{op}", f"vision:{op}", f"touchvision:{op}"
         if not all(c in conds for c in (T, V, TV, "native_rep")):
             continue

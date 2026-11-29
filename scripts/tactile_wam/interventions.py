@@ -139,7 +139,9 @@ class StreamIntervention:
         raise ValueError(f"{k!r} is a window-level operator; in closed loop use delay / freeze / no_contact / noise / gain")
 
 
-def plan(modalities=("tactile", "camera", "proprio"), delays=(5, 10, 20, 40), slots=(0, 1, 2, 3)) -> List[Spec]:
+def plan(modalities=("tactile", "camera", "proprio"), delays=(3, 6, 15, 30), slots=(0, 1, 2, 3)) -> List[Spec]:
+    """Delays and staleness are whole GelSight updates (10 Hz sensor recorded at 30 Hz: 3 frames = 1 update):
+    3, 6, 15, 30 frames = 0.1, 0.2, 0.5, 1.0 s (audit_e1.py)."""
     """The pre-registered open-loop intervention set (docs/tactile_wam/PAPER_PLAN.md, E1). Identical operators on
     every modality give the matched controls. Proprio has one sample per window (VTAM's history token is state_t),
     so only delay and freeze apply to it."""
@@ -151,12 +153,12 @@ def plan(modalities=("tactile", "camera", "proprio"), delays=(5, 10, 20, 40), sl
         out += [Spec("delay", mod, d=d) for d in delays]
         out += [Spec("freeze", mod), Spec("freeze", mod, anchor="window"), Spec("no_contact", mod), Spec("no_hist", mod),
                 Spec("shuffle", mod)]
-        out += [Spec("stale_cur", mod, d=d) for d in (20, 40)]
+        out += [Spec("stale_cur", mod, d=d) for d in (15, 30)]
         out += [Spec("ref_frame", mod, slot=j) for j in slots]
     return out + factorial()
 
 
-FACTORIAL_OPS = (dict(kind="no_contact"), dict(kind="freeze"), dict(kind="delay", d=20))
+FACTORIAL_OPS = (dict(kind="no_contact"), dict(kind="freeze"), dict(kind="delay", d=15))
 
 
 def factorial() -> List[Spec]:
