@@ -1,4 +1,4 @@
-"""CPU scorer for WAM compute schedules (issue #11 and docs/reflex/WAM_DESIGN.md W2/W3, open loop).
+"""CPU scorer for WAM compute schedules (issue #11 and docs/wam/WAM_DESIGN.md W2/W3, open loop).
 
 Input: one .npz per episode, produced on the GPU by running the model once per frame (the GPU part is Praneeth's
 scripts/vtam/pilot.py machinery; this file only scores):
