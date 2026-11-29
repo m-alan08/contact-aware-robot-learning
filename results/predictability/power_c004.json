@@ -1,0 +1,359 @@
+{
+ "assumptions": "(stated in the output):\n  1. SE of the episode-level statistic ~ CI half-width / 1.96; SD_episode = SE * sqrt(8).\n     The CIs are asymmetric (chip touch [1.98, 8.56]), so both the lower and upper half-widths are used:\n     a liberal and a conservative estimate.\n  2. A paired one-sample t-test over episodes (each episode contributes one mean difference), two-sided alpha 0.05,\n     power 0.8, solved exactly for n with the noncentral t distribution.\n  3. Window-level noise is already averaged within episodes. More windows per episode do not substitute for episodes.\n  4. These are medians over windows, while the test uses episode means; treat the numbers as order-of-magnitude.",
+ "tasks": {
+  "chip": {
+   "cur_tac_all": {
+    "ratio_median": 3.0468387603759766,
+    "ci": [
+     1.9846524000167847,
+     8.558836936950684
+    ],
+    "sd_episode": [
+     1.533,
+     7.954
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      76,
+      1989
+     ],
+     "effect 1.0 x floor": [
+      21,
+      499
+     ],
+     "effect 2.0 x floor": [
+      7,
+      127
+     ]
+    }
+   },
+   "cur_tac_late": {
+    "ratio_median": 2.4867825508117676,
+    "ci": [
+     1.8508058786392212,
+     6.218115329742432
+    ],
+    "sd_episode": [
+     0.918,
+     5.385
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      29,
+      913
+     ],
+     "effect 1.0 x floor": [
+      9,
+      230
+     ],
+     "effect 2.0 x floor": [
+      4,
+      59
+     ]
+    }
+   },
+   "cur_vis0_all": {
+    "ratio_median": 3.7303452491760254,
+    "ci": [
+     3.237968921661377,
+     7.402841567993164
+    ],
+    "sd_episode": [
+     0.711,
+     5.3
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      18,
+      884
+     ],
+     "effect 1.0 x floor": [
+      7,
+      223
+     ],
+     "effect 2.0 x floor": [
+      4,
+      58
+     ]
+    }
+   },
+   "cur_vis0_late": {
+    "ratio_median": 2.677485227584839,
+    "ci": [
+     2.397322654724121,
+     3.6415231227874756
+    ],
+    "sd_episode": [
+     0.404,
+     1.391
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      8,
+      63
+     ],
+     "effect 1.0 x floor": [
+      4,
+      18
+     ],
+     "effect 2.0 x floor": [
+      3,
+      6
+     ]
+    }
+   },
+   "cur_vis1_all": {
+    "ratio_median": 2.2116031646728516,
+    "ci": [
+     1.947125792503357,
+     3.508009672164917
+    ],
+    "sd_episode": [
+     0.382,
+     1.871
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      7,
+      112
+     ],
+     "effect 1.0 x floor": [
+      4,
+      30
+     ],
+     "effect 2.0 x floor": [
+      3,
+      9
+     ]
+    }
+   },
+   "cur_vis1_late": {
+    "ratio_median": 1.4558708667755127,
+    "ci": [
+     1.0843381881713867,
+     1.833472490310669
+    ],
+    "sd_episode": [
+     0.536,
+     0.545
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      12,
+      12
+     ],
+     "effect 1.0 x floor": [
+      5,
+      5
+     ],
+     "effect 2.0 x floor": [
+      3,
+      3
+     ]
+    }
+   },
+   "touch_minus_best_camera (floor units)": {
+    "observed": -0.727,
+    "ci": [
+     -1.742,
+     5.569
+    ],
+    "sd_episode": [
+     1.465,
+     9.086
+    ],
+    "episodes_needed": {
+     "difference 0.25 x floor": [
+      272,
+      ">2000"
+     ],
+     "difference 0.5 x floor": [
+      70,
+      ">2000"
+     ],
+     "difference 1.0 x floor": [
+      19,
+      650
+     ]
+    }
+   }
+  },
+  "wipe": {
+   "cur_tac_all": {
+    "ratio_median": 2.16682505607605,
+    "ci": [
+     1.99705970287323,
+     2.45015025138855
+    ],
+    "sd_episode": [
+     0.245,
+     0.409
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      5,
+      8
+     ],
+     "effect 1.0 x floor": [
+      3,
+      4
+     ],
+     "effect 2.0 x floor": [
+      4,
+      4
+     ]
+    }
+   },
+   "cur_tac_late": {
+    "ratio_median": 1.8888335227966309,
+    "ci": [
+     1.7786837816238403,
+     2.111699342727661
+    ],
+    "sd_episode": [
+     0.159,
+     0.322
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      4,
+      6
+     ],
+     "effect 1.0 x floor": [
+      3,
+      4
+     ],
+     "effect 2.0 x floor": [
+      4,
+      3
+     ]
+    }
+   },
+   "cur_vis0_all": {
+    "ratio_median": 8.075538635253906,
+    "ci": [
+     6.193112373352051,
+     8.818299293518066
+    ],
+    "sd_episode": [
+     2.716,
+     1.072
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      234,
+      39
+     ],
+     "effect 1.0 x floor": [
+      60,
+      12
+     ],
+     "effect 2.0 x floor": [
+      17,
+      5
+     ]
+    }
+   },
+   "cur_vis0_late": {
+    "ratio_median": 5.805582046508789,
+    "ci": [
+     4.561799049377441,
+     6.813231468200684
+    ],
+    "sd_episode": [
+     1.795,
+     1.454
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      104,
+      69
+     ],
+     "effect 1.0 x floor": [
+      28,
+      19
+     ],
+     "effect 2.0 x floor": [
+      9,
+      7
+     ]
+    }
+   },
+   "cur_vis1_all": {
+    "ratio_median": 5.53787899017334,
+    "ci": [
+     4.284229278564453,
+     6.140891075134277
+    ],
+    "sd_episode": [
+     1.809,
+     0.87
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      105,
+      26
+     ],
+     "effect 1.0 x floor": [
+      28,
+      9
+     ],
+     "effect 2.0 x floor": [
+      9,
+      4
+     ]
+    }
+   },
+   "cur_vis1_late": {
+    "ratio_median": 3.4331727027893066,
+    "ci": [
+     2.9268007278442383,
+     4.106929779052734
+    ],
+    "sd_episode": [
+     0.731,
+     0.972
+    ],
+    "episodes_needed": {
+     "effect 0.5 x floor": [
+      19,
+      32
+     ],
+     "effect 1.0 x floor": [
+      7,
+      10
+     ],
+     "effect 2.0 x floor": [
+      4,
+      5
+     ]
+    }
+   },
+   "touch_minus_best_camera (floor units)": {
+    "observed": -5.832,
+    "ci": [
+     -6.931,
+     -4.396
+    ],
+    "sd_episode": [
+     1.585,
+     2.073
+    ],
+    "episodes_needed": {
+     "difference 0.25 x floor": [
+      318,
+      542
+     ],
+     "difference 0.5 x floor": [
+      81,
+      137
+     ],
+     "difference 1.0 x floor": [
+      22,
+      36
+     ]
+    }
+   }
+  }
+ }
+}
