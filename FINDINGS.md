@@ -86,10 +86,22 @@ proposed work is tracked as GitHub issues using the experiment template.
 - 2026-11-28, verified (our numbers): identical arms at 15/30 vs 7/30 give Fisher p = 0.06. Open estimate: a 20-point
   effect needs about 28-43 five-attempt sessions per arm unpaired, or about 60-80 seed-paired attempts (attempts, not
   sessions; corrected). How many sessions that takes depends on within-session clustering, which is unmeasured.
-- 2026-11-28, abstract: an external verifier helps where self-critique does not (2402.08115; Code-as-Monitor, AHA).
-  That fits B-001, where the agent claimed success while the depth line said the peg was not in. Haptic exploration
-  that picks the next probe by expected information needs fewer movements (Fishel and Loeb: 95.4% with a median of 5
-  vs 84.1% with 8 for random choice). No LLM-agent paper found picks probes this way.
+- 2026-11-28, verified (full text): an external verifier helps where self-critique does not. 2402.08115 (GPT-4 on
+  Game of 24, graph coloring and STRIPS planning) finds "performance collapse with self-critique and significant
+  performance gains with sound external verification", and re-prompting with only a sound verifier keeps most of the
+  gain. Code-as-Monitor and AHA: abstracts only. That fits B-001, where the agent claimed success while the depth line
+  said the peg was not in: the information was there, but nothing enforced it. Haptic exploration that picks the next
+  movement by expected information needs fewer movements (Fishel and Loeb 2012, Table 5: 95.4% correct with a median of
+  5 vs 84.1% with 8 for random choice). That is texture identification over 117 textures, replayed offline from
+  recorded trials, not hole finding. No LLM-agent paper found picks probes this way.
+- 2026-11-28, verified (ForceHarness code): the `insert` result the agent sees is relative to where the call started.
+  `seated` means "advanced by `depth`" from the start position (`library.py` lines 926-987), and the reported
+  `insertion_depth` is start-to-end advance (`estimators.py` lines 254-276). The tool description says so. Both prove
+  insertion only if the call starts at the hole opening; started 2 cm above the block in free space, `insert(0.02)`
+  reports seated. The task's own test is absolute: peg bottom more than 20 mm below the hole top, and within clearance
+  plus 3 mm in x and y (`custom_envs.py` lines 103-108). A sound check for #8 therefore needs absolute depth below a
+  measured surface. Our B1 line (`scripts/forceharness/evidence.py`) already computes tool depth below the highest
+  downward contact. Neither catches a peg slipping in the fingers, since both read the tool, not the peg.
 - 2026-11-28, verified (`claude --help`): `--bare` authenticates only with `ANTHROPIC_API_KEY`, never the
   subscription. Without `--bare`, `claude -p` loads CLAUDE.md, hooks and plugins, so an agent run needs a clean
   config, with Bash and Read disabled so the agent cannot read the simulator or `ContactReport.truth`. Open: whether
