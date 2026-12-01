@@ -369,6 +369,9 @@ contradicted it. To confirm against the A0 pilot traces before building anything
 
 ## Log
 
+- 2026-11-30: C-007 designed (Aarav), no runs. Branch `claude/touch-pathway-steering`. Touch route to the action
+  expert (row patching) and attention steering of the GelSight keys vs a same-size camera control; rules fixed in
+  [docs/tactile_wam/TOUCH_PATHWAY.md](docs/tactile_wam/TOUCH_PATHWAY.md). Runs: `scripts/vtam/run_pathway.sh`.
 - 2026-11-29 03:14 UTC: Verification pass, no runs. Nine sources checked in full text (FINDINGS). Correction: TacDyn-WAM's
   62.0 compares prediction targets, not raw vs structured input. ForceHarness `insert` reports `seated` relative to the
   call's start, so #8's check must use depth below a touched surface. Billing article 15036540: `claude -p` on a plan
